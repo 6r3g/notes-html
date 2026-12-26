@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4649 — A replay attack was detected | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Le contrôleur de domaine a reçu deux fois la même requête Kerberos (KRB_AP_ERR_REPEAT) : rejeu de ticket ou problème réseau.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4649 — A replay attack was detected</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/kerberos/">#kerberos</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/t1558/">#T1558</a></li>
+  <li><a href="/tags/t1550.003/">#T1550.003</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>Les serveurs Kerberos gardent en cache les authentificateurs reçus récemment. Si une requête arrive avec un authentificateur <strong>identique</strong> à un précédent, le serveur répond <code>KRB_AP_ERR_REPEAT</code> et Windows enregistre
+4649. Microsoft le documente sur les contrôleurs de domaine ; on le rencontre aussi sur des serveurs membres (IIS notamment).</p>
+<p>L&rsquo;événement est <strong>rare</strong>. Il peut signaler un rejeu de ticket capturé, mais aussi un équipement réseau qui duplique les paquets, un problème de routage, ou une application multi-thread qui réutilise un authentificateur. Microsoft classe 4649 en criticité haute dans ses événements à surveiller.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Logon/Logoff</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Other Logon/Logoff Events (<code>{0CCE921C-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès et échec, au minimum sur les contrôleurs de domaine</td></tr>
+<tr><td>Volume</td><td>Très faible</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE921C-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des autres événements d&#39;ouverture et de fermeture de session</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>TargetUserName</code>, <code>TargetDomainName</code></td><td>Compte dont les identifiants ont été rejoués</td></tr>
+<tr><td><code>RequestType</code></td><td>Type de requête Kerberos concernée</td></tr>
+<tr><td><code>LogonProcessName</code>, <code>AuthenticationPackageName</code></td><td>Processus et paquet d&rsquo;authentification</td></tr>
+<tr><td><code>WorkstationName</code></td><td>Machine d&rsquo;origine, quand elle est connue</td></tr>
+<tr><td><code>TransmittedServices</code></td><td>Services transmis (délégation)</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Alerte systématique</strong> : le volume est assez faible pour que chaque occurrence soit examinée, comme le recommande Microsoft.</li>
+<li><strong>Répétition</strong> : plusieurs 4649 pour le même compte depuis la même machine orientent plutôt vers un problème applicatif ; des comptes variés depuis une source inattendue, vers un rejeu.</li>
+<li><strong>Contexte</strong> : rechercher autour de l&rsquo;heure des 4768/<a href="/windows/4769/">4769</a> pour le même compte depuis une autre adresse, signe qu&rsquo;un ticket a pu être exporté et réutilisé.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4649</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1558/" target="_blank" rel="noopener">T1558</a> Steal or Forge Kerberos Tickets</td><td>Requête Kerberos rejouée à l&rsquo;identique</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1550/003/" target="_blank" rel="noopener">T1550.003</a> Pass the Ticket</td><td>Ticket volé présenté avec un authentificateur déjà vu</td></tr>
+</tbody>
+</table>
+</div>
+<p>Les outils de <em>pass-the-ticket</em> courants (Mimikatz, Rubeus) génèrent un nouvel authentificateur à chaque usage : ils ne déclenchent pas 4649. Ce dernier attrape surtout le rejeu brut de trafic capturé. Son absence ne prouve donc pas l&rsquo;absence de vol de ticket.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-ADDomainController</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Get-WinEvent</span> <span class="n">-ComputerName</span> <span class="nv">$_</span><span class="p">.</span><span class="py">HostName</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4649</span> <span class="p">}</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">MachineName</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span></span></span></code></pre></div>
+<figcaption>Rejeux détectés sur les contrôleurs de domaine</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> EventID <span class="o">==</span> <span class="m">4649</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Nombre <span class="o">=</span> <span class="nf">count</span>(), Premier <span class="o">=</span> <span class="nf">min</span>(TimeGenerated), Dernier <span class="o">=</span> <span class="nf">max</span>(TimeGenerated)
+</span></span><span class="line"><span class="cl">    <span class="k">by</span> Computer, TargetUserName, TargetDomainName, WorkstationName, LogonProcessName
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Nombre <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Rejeux Kerberos détectés</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4649&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Nombre <span class="o">=</span> <span class="nf">count</span>() <span class="k">by</span> <span class="na">host.hostname</span>, <span class="na">action.properties.TargetUserName</span>, <span class="na">action.properties.WorkstationName</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Nombre <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Rejeux Kerberos détectés</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>La règle SigmaHQ <em>Replay Attack Detected</em> (<code>5a44727c-3b85-4713-8c44-4401d5499629</code>, niveau <code>high</code>) se contente de sélectionner l&rsquo;identifiant, ce qui suffit vu le volume. Pour distinguer un incident isolé d&rsquo;une rafale, on peut lui ajouter une règle de corrélation :</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Replay Attack Detected</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">5a44727c-3b85-4713-8c44-4401d5499629</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">Detects possible Kerberos replay attack when KRB_AP_ERR_REPEAT is sent to the client.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4649</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.credential-access</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.t1558</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4649</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Network devices duplicating packets</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nn">---</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Kerberos replay burst for one account</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">88bf2e6a-7718-4aaa-ac7b-fd0090662753</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">correlation</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">event_count</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">rules</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">5a44727c-3b85-4713-8c44-4401d5499629</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">group-by</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">TargetUserName</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">timespan</span><span class="p">:</span><span class="w"> </span><span class="l">10m</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">gte</span><span class="p">:</span><span class="w"> </span><span class="m">5</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">critical</span></span></span></code></pre></div>
+<figcaption>Rafale de rejeux pour un même compte</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4649</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> count <span class="nf">min</span>(_time) <span class="k">as</span> premier <span class="nf">max</span>(_time) <span class="k">as</span> dernier
+</span></span><span class="line"><span class="cl">    <span class="k">by</span> host, TargetDomainName, TargetUserName, WorkstationName
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">convert</span> <span class="nf">ctime</span>(premier) <span class="nf">ctime</span>(dernier)
+</span></span></code></pre></div>
+<figcaption>Rejeux Kerberos détectés</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Des équipements réseau mal configurés (répartiteurs de charge, optimiseurs WAN, miroirs de ports injectés) peuvent dupliquer les requêtes.</li>
+<li>Des applications multi-thread, notamment des applications web sous IIS, peuvent réutiliser un authentificateur sous forte charge.</li>
+<li>Une horloge très décalée entre client et serveur peut aggraver les erreurs Kerberos sans être la cause directe de 4649.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4769/">4769</a> — demande de ticket de service</li>
+<li><a href="/windows/4768/">4768</a> — demande de TGT</li>
+<li><a href="/windows/4771/">4771</a> — échec de pré-authentification Kerberos</li>
+<li><a href="/windows/4624/">4624</a> — ouverture de session Kerberos réussie</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4649" target="_blank" rel="noopener">Microsoft Learn — 4649(S): A replay attack was detected</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/identity/ad-ds/plan/appendix-l--events-to-monitor" target="_blank" rel="noopener">Microsoft Learn — Appendix L: Events to Monitor</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_replay_attack_detected.yml" target="_blank" rel="noopener">SigmaHQ — win_security_replay_attack_detected.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

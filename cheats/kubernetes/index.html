@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kubernetes | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Cheats navi : kubernetes, k8s.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">kubernetes</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/kubernetes/">#kubernetes</a></li>
+  <li><a href="/tags/k8s/">#k8s</a></li>
+</ul>
+<div class="content">
+  <aside class="note note-info" role="note">
+<p class="note-label"><strong>Info:</strong></p>
+<p>Note générée depuis <a href="https://github.com/6r3g/cheats/blob/main/kubernetes.cheat" target="_blank" rel="noopener"><code>kubernetes.cheat</code></a>, le cheat navi qui fait référence : modifiez le cheat, pas cette note.</p>
+</aside><h2 id="useful-command-lines">Useful command lines<a class="pil" href="#useful-command-lines" aria-label="Link to this section">§</a></h2><p>Print all contexts</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> config get-contexts
+</span></span></code></pre></div><p>Print current context of kubeconfig</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> config current-context
+</span></span></code></pre></div><p>Set context of kubeconfig</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> config use-context <span class="nv">&lt;context&gt;</span>
+</span></span></code></pre></div><p>Print resource documentation</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> explain <span class="nv">&lt;resource&gt;</span>
+</span></span></code></pre></div><p>Get nodes (add option <code>-o wide</code> for details)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> get nodes
+</span></span></code></pre></div><p>Get namespaces</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> get namespaces
+</span></span></code></pre></div><p>Get pods from namespace (add option <code>-o wide</code> for details)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> get pods <span class="l">-n</span> <span class="nv">&lt;namespace&gt;</span>
+</span></span></code></pre></div><p>Get pods from all namespace (add option <code>-o wide</code> for details)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> get pods <span class="l">--all-namespaces</span>
+</span></span></code></pre></div><p>Get services from namespace</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> get services <span class="l">-n</span> <span class="nv">&lt;namespace&gt;</span>
+</span></span></code></pre></div><p>Get details from resource on namespace</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> describe <span class="nv">&lt;resource&gt;</span>/<span class="nv">&lt;name&gt;</span> <span class="l">-n</span> <span class="nv">&lt;namespace&gt;</span>
+</span></span></code></pre></div><p>Print logs from namespace</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> logs <span class="l">-f</span> pods/<span class="nv">&lt;name&gt;</span> <span class="l">-n</span> <span class="nv">&lt;namespace&gt;</span>
+</span></span></code></pre></div><p>Get deployments</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> get deployments <span class="l">-n</span> <span class="nv">&lt;namespace&gt;</span>
+</span></span></code></pre></div><p>Edit deployments</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> edit deployment/<span class="nv">&lt;name&gt;</span> <span class="l">-n</span> <span class="nv">&lt;namespace&gt;</span>
+</span></span></code></pre></div><p>Drain node in preparation for maintenance</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> drain <span class="nv">&lt;name&gt;</span>
+</span></span></code></pre></div><p>Mark node as schedulable</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> uncordon <span class="nv">&lt;name&gt;</span>
+</span></span></code></pre></div><p>Mark node as unschedulable</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> cordon <span class="nv">&lt;name&gt;</span>
+</span></span></code></pre></div><p>Display resource (cpu/memory/storage) usage</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubectl</span> top <span class="nv">&lt;type&gt;</span>
+</span></span></code></pre></div><p>List the namespaces in the current context</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubens</span>
+</span></span></code></pre></div><p>Change the active namespace of current context</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubens</span> <span class="nv">&lt;namespaces&gt;</span>
+</span></span></code></pre></div><p>Switch to the previous namespace in this context</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubens</span> -
+</span></span></code></pre></div><p>Show the current namespace</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">kubens</span> <span class="l">-c</span>
+</span></span></code></pre></div><h2 id="variables">Variables<a class="pil" href="#variables" aria-label="Link to this section">§</a></h2><p>Les <code>&lt;variables&gt;</code> sont à remplacer par une valeur ; navi propose les valeurs données par les commandes de la section « Variables ».</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Variable</th><th>Valeurs proposées par</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&lt;namespaces&gt;</code></td><td><code>kubens</code></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

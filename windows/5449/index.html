@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5449 — A Windows Filtering Platform provider context has been changed | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Contexte de fournisseur WFP ajouté ou supprimé : signature de l&#39;outil d&#39;élévation NoFilter (RonPolicy).">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">5449 — A Windows Filtering Platform provider context has been changed</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/wfp/">#wfp</a></li>
+  <li><a href="/tags/privilege-escalation/">#privilege-escalation</a></li>
+  <li><a href="/tags/t1134/">#T1134</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p><em>Événement hors du guide Yamato, retenu parce que SigmaHQ le couvre.</em></p>
+<p>5449 est enregistré quand un contexte de fournisseur (provider context) de la plateforme de filtrage Windows est ajouté ou supprimé pendant le fonctionnement. Les contextes servent notamment aux politiques IPsec et aux produits de sécurité.</p>
+<p><strong>NoFilter</strong> (Deep Instinct, 2023) abuse de WFP et d&rsquo;IPsec pour dupliquer un jeton SYSTEM ; il crée un contexte de fournisseur nommé <code>RonPolicy</code> par défaut, visible dans 5449, accompagné d&rsquo;un filtre visible dans <a href="/windows/5447/">5447</a>.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Policy Change</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Filtering Platform Policy Change (<code>{0CCE9233-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès, sur tous les postes et serveurs</td></tr>
+<tr><td>Volume</td><td>Faible</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9233-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des changements de stratégie de la plateforme de filtrage</figcaption>
+</figure><p>La documentation de la plateforme de filtrage Windows classe cet événement dans la sous-catégorie <em>Filtering Platform Policy Change</em> ; certaines pages Microsoft le rattachent à <em>Other Policy Change Events</em>. Activez les deux si vous avez un doute.</p>
+<h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ProcessId</code></td><td>Processus à l&rsquo;origine</td></tr>
+<tr><td><code>UserSid</code>, <code>UserName</code></td><td>Compte</td></tr>
+<tr><td><code>ProviderKey</code>, <code>ProviderName</code></td><td>Fournisseur</td></tr>
+<tr><td><code>ChangeType</code></td><td>Ajout ou suppression</td></tr>
+<tr><td><code>ProviderContextKey</code>, <code>ProviderContextName</code>, <code>ProviderContextType</code></td><td>Contexte</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Nom de NoFilter</strong> : <code>ProviderContextName</code> contenant <code>RonPolicy</code>.</li>
+<li><strong>Contextes IPsec inattendus</strong> sur des postes qui n&rsquo;utilisent pas IPsec.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 5449</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1134/" target="_blank" rel="noopener">T1134</a> Access Token Manipulation</td><td>NoFilter : jeton SYSTEM obtenu par abus de WFP</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">5449</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-7</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">Context</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">ProviderContextName</span><span class="p">;</span> <span class="n">Provider</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">ProviderName</span><span class="p">;</span> <span class="n">Change</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">ChangeType</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Format-Table</span> <span class="n">-AutoSize</span></span></span></code></pre></div>
+<figcaption>Contextes de fournisseur WFP modifiés</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">5449</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Contexte <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;ProviderContextName&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Contexte <span class="k">has</span> <span class="s">&#34;RonPolicy&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, Contexte
+</span></span></code></pre></div>
+<figcaption>Contexte NoFilter</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;5449&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.ProviderContextName</span> <span class="k">contains</span> <span class="s">&#39;RonPolicy&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">select</span> timestamp, <span class="na">host.hostname</span>, <span class="na">action.properties.ProviderName</span>, <span class="na">action.properties.ProviderContextName</span>
+</span></span></code></pre></div>
+<figcaption>Contexte NoFilter</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règle SigmaHQ qui utilise 5449 :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_hktl_nofilter.yml" target="_blank" rel="noopener">HackTool - NoFilter Execution</a></td><td>high</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">HackTool - NoFilter Execution</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">7b14c76a-c602-4ae6-9717-eff868153fc0</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p">|</span><span class="sd">
+</span></span></span><span class="line"><span class="cl"><span class="sd">    Detects execution of NoFilter, a tool for abusing the Windows Filtering Platform for privilege escalation via hardcoded policy name indicators</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://github.com/deepinstinct/NoFilter/blob/121d215ab130c5e8e3ad45a7e7fcd56f4de97b4d/NoFilter/Consts.cpp</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://github.com/deepinstinct/NoFilter</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://www.deepinstinct.com/blog/nofilter-abusing-windows-filtering-platform-for-privilege-escalation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://x.com/_st0pp3r_/status/1742203752361128162?s=20</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">author</span><span class="p">:</span><span class="w"> </span><span class="l">Stamatis Chatzimangou (st0pp3r)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="ld">2024-01-05</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.privilege-escalation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.stealth</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.t1134</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.t1134.001</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">definition</span><span class="p">:</span><span class="w"> </span><span class="nt">&#39;Requirements</span><span class="p">:</span><span class="w"> </span><span class="l">Audit Filtering Platform Policy Change needs to be enabled&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection_5447</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">5447</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">FilterName|contains</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;RonPolicy&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection_5449</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">5449</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">ProviderContextName|contains</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;RonPolicy&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="l">of selection_*</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Unknown</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>HackTool - NoFilter Execution</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">5449</span> ProviderContextName<span class="o">=</span><span class="s">&#34;*RonPolicy*&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">table</span> _time, host, ProviderName, ProviderContextName, ChangeType
+</span></span></code></pre></div>
+<figcaption>Contexte NoFilter</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Les clients VPN et les politiques IPsec créent des contextes légitimes.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/5447/">5447</a> — filtre WFP modifié</li>
+<li><a href="/windows/5441/">5441</a> — filtre présent au démarrage</li>
+<li><a href="/windows/4672/">4672</a> — privilèges spéciaux attribués</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://www.deepinstinct.com/blog/nofilter-abusing-windows-filtering-platform-for-privilege-escalation" target="_blank" rel="noopener">Deep Instinct — NoFilter: Abusing Windows Filtering Platform for privilege escalation</a></li>
+<li><a href="https://learn.microsoft.com/windows/win32/fwp/auditing-and-logging" target="_blank" rel="noopener">Microsoft Learn — WFP auditing and logging</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_hktl_nofilter.yml" target="_blank" rel="noopener">SigmaHQ — win_security_hktl_nofilter.yml</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

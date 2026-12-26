@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4800 — The workstation was locked | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Verrouillage de la session (Win&#43;L, délai d&#39;inactivité) : situe la présence de l&#39;utilisateur dans une chronologie.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4800 — The workstation was locked</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/forensics/">#forensics</a></li>
+  <li><a href="/tags/workstation-lock/">#workstation-lock</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4800 est enregistré quand une session interactive est verrouillée : Win+L, Ctrl+Alt+Suppr puis « Verrouiller », délai d&rsquo;inactivité, ou verrouillage imposé par une stratégie. Le déverrouillage produit 4801 ; l&rsquo;écran de veille, 4802 (démarrage) et 4803 (arrêt).</p>
+<p>L&rsquo;événement ne révèle pas d&rsquo;attaque à lui seul. Il sert à savoir <strong>si l&rsquo;utilisateur était devant son poste</strong> : une action menée pendant que la session est verrouillée ne vient pas de lui au clavier.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Logon/Logoff</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Other Logon/Logoff Events (<code>{0CCE921C-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès et échec, sur les postes de travail</td></tr>
+<tr><td>Volume</td><td>Faible : quelques occurrences par utilisateur et par jour</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE921C-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des autres événements d&#39;ouverture et de fermeture de session</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>TargetUserSid</code>, <code>TargetUserName</code>, <code>TargetDomainName</code></td><td>Compte dont la session est verrouillée</td></tr>
+<tr><td><code>TargetLogonId</code></td><td>Identifiant de session, identique à celui du <a href="/windows/4624/">4624</a></td></tr>
+<tr><td><code>SessionId</code></td><td>Numéro de session des services Bureau à distance</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Activité pendant le verrouillage</strong> : processus (<a href="/windows/4688/">4688</a>), connexions sortantes ou identifiants explicites (<a href="/windows/4648/">4648</a>) rattachés à une session entre un 4800 et le 4801 suivant : ce n&rsquo;est pas l&rsquo;utilisateur au clavier (tâche planifiée, logiciel, ou accès distant).</li>
+<li><strong>Chronologie d&rsquo;incident</strong> : confirmer ou infirmer qu&rsquo;un utilisateur était présent au moment d&rsquo;une action contestée.</li>
+<li><strong>Conformité</strong> : postes qui ne se verrouillent jamais malgré la stratégie de délai d&rsquo;inactivité.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><p>Aucune technique ATT&amp;CK ne se lit directement dans 4800. Un accès distant pris sur une session existante (outil de contrôle à distance, implant) agit souvent quand le poste est verrouillé, pour ne pas être vu : c&rsquo;est la corrélation avec les autres événements qui révèle l&rsquo;anomalie.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4800</span><span class="p">,</span> <span class="mf">4801</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">Date</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">Action</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{</span><span class="mf">4800</span> <span class="p">=</span> <span class="s1">&#39;Verrouillage&#39;</span><span class="p">;</span> <span class="mf">4801</span> <span class="p">=</span> <span class="s1">&#39;Déverrouillage&#39;</span><span class="p">}[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Id</span><span class="p">];</span> <span class="n">User</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">TargetUserName</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Time</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span></span></span></code></pre></div>
+<figcaption>Verrouillages et déverrouillages du jour</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">let</span> verrous <span class="o">=</span> SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="k">in</span> (<span class="m">4800</span>, <span class="m">4801</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, TargetLogonId, EventID
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">sort</span> <span class="k">by</span> Computer <span class="k">asc</span>, TargetLogonId <span class="k">asc</span>, TimeGenerated <span class="k">asc</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Suivant <span class="o">=</span> <span class="nf">next</span>(TimeGenerated), SuivantId <span class="o">=</span> <span class="nf">next</span>(EventID),
+</span></span><span class="line"><span class="cl">    MemeSession <span class="o">=</span> <span class="nf">next</span>(Computer) <span class="o">==</span> Computer <span class="k">and</span> <span class="nf">next</span>(TargetLogonId) <span class="o">==</span> TargetLogonId
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> EventID <span class="o">==</span> <span class="m">4800</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Fin <span class="o">=</span> <span class="nf">iff</span>(MemeSession <span class="k">and</span> SuivantId <span class="o">==</span> <span class="m">4801</span>, Suivant, <span class="nf">now</span>())
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> Computer, LogonId <span class="o">=</span> TargetLogonId, Debut <span class="o">=</span> TimeGenerated, Fin;
+</span></span><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4688</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, LogonId <span class="o">=</span> SubjectLogonId, SubjectUserName, NewProcessName, CommandLine
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">join</span> <span class="k">kind</span><span class="o">=</span><span class="k">inner</span> verrous <span class="k">on</span> Computer, LogonId
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="k">between</span> (Debut .. Fin)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, SubjectUserName, NewProcessName, CommandLine
+</span></span></code></pre></div>
+<figcaption>Processus lancés pendant que la session était verrouillée</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4800&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Verrouillages <span class="o">=</span> <span class="nf">count</span>() <span class="k">by</span> <span class="na">host.hostname</span>, <span class="na">action.properties.TargetUserName</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Verrouillages <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Verrouillages par poste et utilisateur</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>La règle SigmaHQ <em>Locked Workstation</em> (<code>411742ad-89b0-49cb-a7b0-3971b5c1e0a4</code>, niveau <code>informational</code>) sélectionne simplement 4800. Elle est faite pour enrichir une chronologie ou une corrélation, pas pour alerter.</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Locked Workstation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">411742ad-89b0-49cb-a7b0-3971b5c1e0a4</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">Detects locked workstation session events that occur automatically after a standard period of inactivity.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4800</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4800</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Likely</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">informational</span></span></span></code></pre></div>
+<figcaption>Poste verrouillé (chronologie)</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> (EventCode<span class="o">=</span><span class="m">4800</span> <span class="k">OR</span> EventCode<span class="o">=</span><span class="m">4801</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">transaction</span> host TargetLogonId <span class="k">startswith</span><span class="o">=</span><span class="s">&#34;EventCode=4800&#34;</span> <span class="k">endswith</span><span class="o">=</span><span class="s">&#34;EventCode=4801&#34;</span> <span class="k">maxspan</span><span class="o">=</span><span class="m">24h</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">table</span> _time, host, TargetUserName, duration
+</span></span></code></pre></div>
+<figcaption>Durée de verrouillage par session</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Le verrouillage automatique et la mise en veille produisent des 4800 sans action de l&rsquo;utilisateur.</li>
+<li>Sur les serveurs et les sessions RDP, la déconnexion d&rsquo;une session ne passe pas toujours par un verrouillage : utilisez plutôt 4778 et 4779.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li>4801 — poste déverrouillé</li>
+<li>4802 / 4803 — écran de veille démarré, arrêté</li>
+<li><a href="/windows/4624/">4624</a> — ouverture de la session (type 7 au déverrouillage)</li>
+<li><a href="/windows/4647/">4647</a> — fermeture de session demandée par l&rsquo;utilisateur</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4800" target="_blank" rel="noopener">Microsoft Learn — 4800(S): The workstation was locked</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_workstation_was_locked.yml" target="_blank" rel="noopener">SigmaHQ — win_security_workstation_was_locked.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

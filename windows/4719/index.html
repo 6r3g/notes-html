@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4719 — System audit policy was changed | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Stratégie d&#39;audit modifiée : désactivation de sous-catégories pour aveugler la journalisation avant une attaque.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4719 — System audit policy was changed</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/policy-change/">#policy-change</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1562.002/">#T1562.002</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4719 est enregistré à chaque modification de la stratégie d&rsquo;audit avancée, une sous-catégorie par événement : <code>auditpol /set</code>, <code>auditpol /clear</code>, application d&rsquo;une GPO. Le champ <code>AuditPolicyChanges</code> indique ce qui a changé (succès ou échec ajouté ou retiré).</p>
+<p>Désactiver l&rsquo;audit des ouvertures de session, de la création de processus ou de la gestion des comptes avant d&rsquo;agir est une technique d&rsquo;évasion classique ; l&rsquo;événement est écrit juste avant que la journalisation correspondante ne s&rsquo;arrête.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Policy Change</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Audit Policy Change (<code>{0CCE922F-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès et échec, sur toutes les machines</td></tr>
+<tr><td>Volume</td><td>Faible, sauf à chaque application de GPO qui change des réglages</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE922F-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des changements de stratégie d&#39;audit</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SubjectUserName</code>, <code>SubjectLogonId</code></td><td>Auteur ; le compte machine quand la GPO s&rsquo;applique</td></tr>
+<tr><td><code>CategoryId</code>, <code>SubcategoryId</code></td><td>Catégorie et sous-catégorie (codes <code>%%…</code>)</td></tr>
+<tr><td><code>SubcategoryGuid</code></td><td>GUID de la sous-catégorie, indépendant de la langue</td></tr>
+<tr><td><code>AuditPolicyChanges</code></td><td><code>%%8448</code> succès retiré, <code>%%8449</code> succès ajouté, <code>%%8450</code> échec retiré, <code>%%8451</code> échec ajouté</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Retraits par un utilisateur</strong> : <code>%%8448</code> ou <code>%%8450</code> avec un <code>SubjectUserName</code> qui n&rsquo;est pas le compte machine (donc pas une GPO).</li>
+<li><strong>Sous-catégories critiques</strong> : Logon, Special Logon, Process Creation, Audit Policy Change, User/Computer/Security Group Management, Credential Validation, Kerberos.</li>
+<li><strong>Rafale</strong> : plusieurs dizaines de 4719 en une seconde, signature de <code>auditpol /clear</code> ou <code>/remove</code>.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4719</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1562/002/" target="_blank" rel="noopener">T1562.002</a> Disable Windows Event Logging</td><td>Sous-catégories d&rsquo;audit désactivées</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>auditpol /clear /y</code> remet toute la stratégie à « aucun audit » ; une GPO la rétablira à la prochaine actualisation, ce qui laisse une fenêtre de quelques minutes à quelques heures.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4719</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-7</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">By</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">SubjectUserName</span><span class="p">;</span> <span class="n">Subcategory</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">SubcategoryGuid</span><span class="p">;</span> <span class="n">Changes</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">AuditPolicyChanges</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="py">Changes</span> <span class="o">-match</span> <span class="s1">&#39;8448|8450&#39;</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="py">By</span> <span class="o">-notlike</span> <span class="s1">&#39;*$&#39;</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Format-Table</span> <span class="n">-AutoSize</span></span></span></code></pre></div>
+<figcaption>Retraits d&#39;audit faits hors GPO</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4719</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> AuditPolicyChanges <span class="k">has_any</span> (<span class="s">&#34;%%8448&#34;</span>, <span class="s">&#34;%%8450&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> SubjectUserName <span class="o">!</span><span class="k">endswith</span> <span class="s">&#34;$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> SousCategories <span class="o">=</span> <span class="nf">make_set</span>(SubcategoryGuid), Nombre <span class="o">=</span> <span class="nf">count</span>() <span class="k">by</span> Computer, SubjectUserName, <span class="nf">bin</span>(TimeGenerated, <span class="m">1m</span>)
+</span></span></code></pre></div>
+<figcaption>Audit désactivé par un compte utilisateur</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4719&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.AuditPolicyChanges</span> <span class="k">contains</span> <span class="s">&#39;%%8448&#39;</span> <span class="k">or</span> <span class="na">action.properties.AuditPolicyChanges</span> <span class="k">contains</span> <span class="s">&#39;%%8450&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">not</span> <span class="na">action.properties.SubjectUserName</span> <span class="k">endswith</span> <span class="s">&#39;$&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Nombre <span class="o">=</span> <span class="nf">count</span>(), SousCategories <span class="o">=</span> <span class="nf">make_set</span>(<span class="na">action.properties.SubcategoryGuid</span>) <span class="k">by</span> <span class="na">host.hostname</span>, <span class="na">action.properties.SubjectUserName</span>, <span class="nf">bin</span>(timestamp, <span class="m">1m</span>)
+</span></span></code></pre></div>
+<figcaption>Audit désactivé par un compte utilisateur</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règles SigmaHQ qui utilisent 4719 (2) :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_disable_event_auditing_critical.yml" target="_blank" rel="noopener">Important Windows Event Auditing Disabled</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_disable_event_auditing.yml" target="_blank" rel="noopener">Windows Event Auditing Disabled</a></td><td>low</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Important Windows Event Auditing Disabled</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">ab4561b1-6c7e-48a7-ad08-087cfb9ce8f1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">related</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">69aeb277-f15f-4d2d-b32a-55e883609563</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">derived</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">Detects scenarios where system auditing for important events such as &#34;Process Creation&#34; or &#34;Logon&#34; events is disabled.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://docs.google.com/presentation/d/1dkrldTTlN3La-OjWtkWJBb4hVk6vfsSMBFBERs6R8zA/edit</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://github.com/SigmaHQ/sigma/blob/ad1bfd3d28aa0ccc9656240f845022518ef65a2e/documentation/logsource-guides/windows/service/security.md</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">author</span><span class="p">:</span><span class="w"> </span><span class="l">Nasreddine Bencherchali (Nextron Systems)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="ld">2023-06-20</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">modified</span><span class="p">:</span><span class="w"> </span><span class="ld">2023-11-17</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.defense-impairment</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.t1685.001</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">definition</span><span class="p">:</span><span class="w"> </span><span class="l">dfd8c0f4-e6ad-4e07-b91b-f2fca0ddef64</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection_state_success_and_failure</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4719</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">SubcategoryGuid</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="c"># Note: Add or remove GUID as you see fit in your env</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE9210-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Security State Change</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE9211-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Security System Extension</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE9212-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit System Integrity</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE9215-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Logon</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE921B-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Special Logon</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE922B-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Process Creation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE922F-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Audit Policy Change</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE9230-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Authentication Policy Change</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE9235-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit User Account Management</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE9236-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Computer Account Management</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE9237-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Security Group Management</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE923F-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Credential Validation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE9240-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Kerberos Service Ticket Operations</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;{0CCE9242-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Kerberos Authentication Service</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">AuditPolicyChanges|contains</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;%%8448&#39;</span><span class="w"> </span><span class="c"># This is &#34;Success removed&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;%%8450&#39;</span><span class="w"> </span><span class="c"># This is &#34;Failure removed&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection_state_success_only</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4719</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">SubcategoryGuid</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;{0CCE9217-69AE-11D9-BED3-505054503030}&#39;</span><span class="w"> </span><span class="c"># Audit Account Lockout</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">AuditPolicyChanges|contains</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;%%8448&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="l">of selection_*</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Unlikely</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>Important Windows Event Auditing Disabled</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4719</span> (AuditPolicyChanges<span class="o">=</span><span class="s">&#34;*%%8448*&#34;</span> <span class="k">OR</span> AuditPolicyChanges<span class="o">=</span><span class="s">&#34;*%%8450*&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">NOT</span> <span class="nf">match</span>(SubjectUserName, <span class="s">&#34;\$$&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> count <span class="nf">values</span>(SubcategoryGuid) <span class="k">as</span> sous_categories <span class="k">by</span> host, SubjectUserName
+</span></span></code></pre></div>
+<figcaption>Audit désactivé hors GPO</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Les GPO qui modifient la stratégie d&rsquo;audit produisent des 4719 sous le compte machine à chaque changement de réglage.</li>
+<li>Les installations de produits de sécurité ou de SIEM ajustent parfois la stratégie locale.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/1102/">1102</a> — journal de sécurité effacé</li>
+<li><a href="/windows/4688/">4688</a> — processus auditpol.exe</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4719" target="_blank" rel="noopener">Microsoft Learn — 4719: System audit policy was changed</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_disable_event_auditing_critical.yml" target="_blank" rel="noopener">SigmaHQ — win_security_disable_event_auditing_critical.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1021.001 on NOTES.6R3G.FR</title>
+		<link>/tags/t1021.001/</link>
+		<description>Recent content in T1021.001 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1021.001/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4778 — A session was reconnected to a Window Station</title>
+				<link>/windows/4778/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4778/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;em&gt;Aucune règle SigmaHQ n&amp;rsquo;utilise cet événement ; la règle Sigma de cette note est propre à ce site.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;4778 est enregistré quand une session existante est reconnectée à une station Windows : reconnexion RDP à une session déconnectée, changement rapide d&amp;rsquo;utilisateur, ou commande &lt;code&gt;tscon&lt;/code&gt;. Il donne le nom et l&amp;rsquo;adresse de la machine cliente (&lt;code&gt;ClientName&lt;/code&gt;, &lt;code&gt;ClientAddress&lt;/code&gt;).&lt;/p&gt;&#xA;&lt;p&gt;Deux usages défensifs : savoir &lt;strong&gt;d&amp;rsquo;où&lt;/strong&gt; un utilisateur reprend une session (une reconnexion ne produit pas toujours un nouveau &lt;a href=&#34;/windows/4624/&#34;&gt;4624&lt;/a&gt; de type 10), et repérer le &lt;strong&gt;détournement de session&lt;/strong&gt; : un attaquant SYSTEM peut prendre une session déconnectée d&amp;rsquo;un autre utilisateur avec &lt;code&gt;tscon&lt;/code&gt;, sans son mot de passe.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4779 — A session was disconnected from a Window Station</title>
+				<link>/windows/4779/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4779/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;em&gt;Aucune règle SigmaHQ n&amp;rsquo;utilise cet événement ; la règle Sigma de cette note est propre à ce site.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;4779 est enregistré quand une session est déconnectée sans être fermée : fenêtre RDP fermée, coupure réseau, changement rapide d&amp;rsquo;utilisateur. La session continue d&amp;rsquo;exister sur le serveur, avec ses processus et ses identifiants en mémoire (LSASS).&lt;/p&gt;&#xA;&lt;p&gt;Il complète &lt;a href=&#34;/windows/4647/&#34;&gt;4647&lt;/a&gt; et &lt;a href=&#34;/windows/4634/&#34;&gt;4634&lt;/a&gt; : une session déconnectée mais jamais fermée est une session dont un attaquant peut s&amp;rsquo;emparer (&lt;code&gt;tscon&lt;/code&gt;) ou dont il peut extraire les identifiants.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4825 — A user was denied the access to Remote Desktop</title>
+				<link>/windows/4825/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4825/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;em&gt;Événement hors du guide Yamato, retenu parce que SigmaHQ le couvre.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;4825 est enregistré quand un utilisateur &lt;strong&gt;authentifié&lt;/strong&gt; tente d&amp;rsquo;ouvrir une session Bureau à distance sur une machine où il n&amp;rsquo;en a pas le droit (il n&amp;rsquo;est ni membre de Remote Desktop Users ni administrateur, ou un droit « Interdire » s&amp;rsquo;applique).&lt;/p&gt;&#xA;&lt;p&gt;Un compte volé qui essaie le RDP sur de nombreuses machines pour trouver celles où il est autorisé laisse une série de 4825.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

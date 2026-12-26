@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1102 — The audit log was cleared | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Journal de sécurité effacé : effacement de traces, toujours enregistré quelle que soit la stratégie d&#39;audit.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">1102 — The audit log was cleared</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/eventlog/">#eventlog</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1070.001/">#T1070.001</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p><em>Événement hors du guide Yamato, retenu parce que SigmaHQ le couvre.</em></p>
+<p>1102 est écrit en tête du journal de sécurité juste après son effacement (<code>wevtutil cl Security</code>, <code>Clear-EventLog</code>, Observateur d&rsquo;événements). Il est produit par le service du journal d&rsquo;événements lui-même (fournisseur <code>Microsoft-Windows-Eventlog</code>) et ne dépend d&rsquo;aucune sous-catégorie d&rsquo;audit : il est <strong>toujours</strong> enregistré.</p>
+<p>Un effacement du journal de sécurité hors procédure est un incident en soi : il suit souvent une compromission, pour supprimer les traces d&rsquo;ouverture de session et d&rsquo;exécution.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Aucune : enregistré par le service Journal d&rsquo;événements</td></tr>
+<tr><td>Fournisseur</td><td><code>Microsoft-Windows-Eventlog</code></td></tr>
+<tr><td>Réglage recommandé</td><td>Toujours actif ; collecter l&rsquo;événement en temps réel vers le SIEM pour garder les journaux effacés</td></tr>
+<tr><td>Volume</td><td>Quasi nul</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SubjectUserName</code>, <code>SubjectDomainName</code></td><td>Compte qui a effacé le journal</td></tr>
+<tr><td><code>SubjectUserSid</code>, <code>SubjectLogonId</code></td><td>SID et session</td></tr>
+</tbody>
+</table>
+</div>
+<p>Les champs sont dans la section <code>UserData/LogFileCleared</code> du XML, pas dans <code>EventData</code>.</p>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Toute occurrence</strong> doit correspondre à une opération planifiée (rare : on archive plutôt qu&rsquo;on efface).</li>
+<li><strong>Contexte</strong> : regarder ce que le SIEM a reçu de la machine juste avant l&rsquo;effacement ; c&rsquo;est souvent là que se trouve l&rsquo;attaque.</li>
+<li><strong>Effacement d&rsquo;autres journaux</strong> : événement 104 du journal Système (<code>System</code>, <code>Microsoft-Windows-PowerShell/Operational</code>, <code>Sysmon</code>…).</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 1102</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1070/001/" target="_blank" rel="noopener">T1070.001</a> Clear Windows Event Logs</td><td>Journal de sécurité effacé</td></tr>
+</tbody>
+</table>
+</div>
+<p>Les attaquants plus discrets suppriment des enregistrements précis ou arrêtent le service de journalisation (Invoke-Phant0m) : l&rsquo;absence soudaine d&rsquo;événements d&rsquo;une machine doit aussi alerter.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">1102</span> <span class="p">}</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$u</span> <span class="p">=</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">UserData</span><span class="p">.</span><span class="py">LogFileCleared</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">User</span> <span class="p">=</span> <span class="s2">&#34;</span><span class="p">$(</span><span class="nv">$u</span><span class="p">.</span><span class="n">SubjectDomainName</span><span class="p">)</span><span class="s2">\</span><span class="p">$(</span><span class="nv">$u</span><span class="p">.</span><span class="n">SubjectUserName</span><span class="p">)</span><span class="s2">&#34;</span><span class="p">;</span> <span class="n">LogonId</span> <span class="p">=</span> <span class="nv">$u</span><span class="p">.</span><span class="py">SubjectLogonId</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span></span></span></code></pre></div>
+<figcaption>Effacements du journal de sécurité</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">30d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">1102</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Auteur <span class="o">=</span> <span class="nf">coalesce</span>(SubjectUserName, <span class="nf">extract</span>(<span class="s">@&#34;&lt;SubjectUserName&gt;([^&lt;]+)&lt;/SubjectUserName&gt;&#34;</span>, <span class="m">1</span>, EventData))
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, Auteur, SubjectDomainName
+</span></span></code></pre></div>
+<figcaption>Journal de sécurité effacé</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">30d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;1102&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">select</span> timestamp, <span class="na">host.hostname</span>, <span class="na">user.name</span>, <span class="na">user.domain</span>
+</span></span></code></pre></div>
+<figcaption>Journal de sécurité effacé</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règle SigmaHQ qui utilise 1102 :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_audit_log_cleared.yml" target="_blank" rel="noopener">Security Eventlog Cleared</a></td><td>high</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Security Eventlog Cleared</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">d99b79d2-0a6f-4f46-ad8b-260b6e17f982</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">related</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">f2f01843-e7b8-4f95-a35a-d23584476423</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">obsolete</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">a122ac13-daf8-4175-83a2-72c387be339d</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">obsolete</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">One of the Windows Eventlogs has been cleared. e.g. caused by &#34;wevtutil cl&#34; command execution</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://twitter.com/deviouspolack/status/832535435960209408</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://www.hybrid-analysis.com/sample/027cc450ef5f8c5f653329641ec1fed91f694e0d229928963b30f6b0d7d3a745?environmentId=100</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://github.com/Azure/Azure-Sentinel/blob/f99542b94afe0ad2f19a82cc08262e7ac8e1428e/Detections/SecurityEvent/SecurityEventLogCleared.yaml</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">author</span><span class="p">:</span><span class="w"> </span><span class="l">Florian Roth (Nextron Systems)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="ld">2017-01-10</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">modified</span><span class="p">:</span><span class="w"> </span><span class="ld">2022-02-24</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.defense-impairment</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.t1685.005</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">car.2016-04-002</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection_517</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">517</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">Provider_Name</span><span class="p">:</span><span class="w"> </span><span class="l">Security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection_1102</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">1102</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">Provider_Name</span><span class="p">:</span><span class="w"> </span><span class="l">Microsoft-Windows-Eventlog</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="l">of selection_*</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Rollout of log collection agents (the setup routine often includes a reset of the local Eventlog)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">System provisioning (system reset before the golden image creation)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>Security Eventlog Cleared</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">1102</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">table</span> _time, host, SubjectUserName, SubjectDomainName
+</span></span></code></pre></div>
+<figcaption>Journal de sécurité effacé</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Certaines procédures de préparation d&rsquo;images (sysprep, masters VDI) effacent les journaux.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li>104 — journal effacé (journal Système)</li>
+<li><a href="/windows/4719/">4719</a> — stratégie d&rsquo;audit modifiée</li>
+<li><a href="/windows/4624/">4624</a> — session de l&rsquo;auteur</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-1102" target="_blank" rel="noopener">Microsoft Learn — 1102(S): The audit log was cleared</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_audit_log_cleared.yml" target="_blank" rel="noopener">SigmaHQ — win_security_audit_log_cleared.yml</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4771 — Kerberos pre-authentication failed | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Échec de pré-authentification Kerberos sur le contrôleur de domaine : mot de passe erroné, compte révoqué ou horloge décalée.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4771 — Kerberos pre-authentication failed</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/kerberos/">#kerberos</a></li>
+  <li><a href="/tags/credential-access/">#credential-access</a></li>
+  <li><a href="/tags/t1110/">#T1110</a></li>
+  <li><a href="/tags/t1110.003/">#T1110.003</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4771 est l&rsquo;équivalent Kerberos de <a href="/windows/4625/">4625</a> vu du contrôleur de domaine : il est enregistré quand le KDC refuse la pré-authentification d&rsquo;une demande de TGT, le plus souvent parce que le mot de passe est erroné (<code>Status = 0x18</code>).</p>
+<p>Les outils de pulvérisation qui parlent Kerberos directement au contrôleur de domaine (kerbrute, Rubeus) ne produisent ni 4625 ni 4776 : 4771 est alors la seule trace de l&rsquo;attaque.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Account Logon</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Kerberos Authentication Service (<code>{0CCE9242-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Échec, sur les contrôleurs de domaine</td></tr>
+<tr><td>Volume</td><td>Faible à moyen, sauf mots de passe en cache obsolètes</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9242-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des échecs Kerberos</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>TargetUserName</code>, <code>TargetSid</code></td><td>Compte visé</td></tr>
+<tr><td><code>Status</code></td><td><code>0x18</code> mot de passe erroné, <code>0x12</code> compte désactivé, verrouillé ou expiré, <code>0x17</code> mot de passe expiré, <code>0x25</code> décalage horaire</td></tr>
+<tr><td><code>IpAddress</code>, <code>IpPort</code></td><td>Origine de la demande</td></tr>
+<tr><td><code>PreAuthType</code></td><td>Type de pré-authentification tenté</td></tr>
+<tr><td><code>ServiceName</code></td><td><code>krbtgt/DOMAINE</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Pulvérisation Kerberos</strong> : <code>0x18</code> sur de nombreux comptes depuis une même adresse, sans 4625 correspondant.</li>
+<li><strong>Force brute</strong> : <code>0x18</code> répété sur un compte, suivi d&rsquo;un verrouillage (4740).</li>
+<li><strong>Comptes machine</strong> : échecs <code>0x18</code> sur des comptes en <code>$</code> ; une machine ne se trompe pas de mot de passe, sauf canal sécurisé cassé ou attaque.</li>
+<li><strong>Succès après échecs</strong> : série de 4771 puis 4768 en succès pour le même compte et la même adresse.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4771</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1110/003/" target="_blank" rel="noopener">T1110.003</a> Password Spraying</td><td><code>0x18</code> sur beaucoup de comptes depuis une adresse</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1110/001/" target="_blank" rel="noopener">T1110.001</a> Password Guessing</td><td><code>0x18</code> répétés sur un compte</td></tr>
+</tbody>
+</table>
+</div>
+<p>La pulvérisation en Kerberos passe sous les règles qui ne regardent que
+4625. Elle incrémente pourtant le compteur de mauvais mots de passe et peut verrouiller les comptes : un attaquant reste donc sous le seuil, et la détection doit compter les comptes distincts par source sur plusieurs heures.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4771</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-1</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">User</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">TargetUserName</span><span class="p">;</span> <span class="n">Ip</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">IpAddress</span><span class="p">;</span> <span class="n">Status</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">Status</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Group-Object</span> <span class="n">Ip</span><span class="p">,</span> <span class="n">Status</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Count</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Count</span><span class="p">,</span> <span class="n">Name</span> <span class="n">-First</span> <span class="mf">20</span></span></span></code></pre></div>
+<figcaption>Échecs de pré-authentification par compte et source</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> EventID <span class="o">==</span> <span class="m">4771</span> <span class="k">and</span> Status <span class="o">==</span> <span class="s">&#34;0x18&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Comptes <span class="o">=</span> <span class="nf">dcount</span>(TargetUserName), Exemples <span class="o">=</span> <span class="nf">make_set</span>(TargetUserName, <span class="m">10</span>)
+</span></span><span class="line"><span class="cl">    <span class="k">by</span> IpAddress, <span class="nf">bin</span>(TimeGenerated, <span class="m">1h</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Comptes <span class="o">&gt;=</span> <span class="m">10</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Comptes <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Pulvérisation Kerberos : une adresse, beaucoup de comptes</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4771&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.Status</span> <span class="o">==</span> <span class="s">&#39;0x18&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Comptes <span class="o">=</span> <span class="nf">count_distinct</span>(<span class="na">action.properties.TargetUserName</span>), Exemples <span class="o">=</span> <span class="nf">make_set</span>(<span class="na">action.properties.TargetUserName</span>) <span class="k">by</span> <span class="na">action.properties.IpAddress</span>, <span class="nf">bin</span>(timestamp, <span class="m">1h</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Comptes <span class="o">&gt;=</span> <span class="m">10</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Comptes <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Pulvérisation Kerberos : une adresse, beaucoup de comptes</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règles SigmaHQ qui utilisent 4771 (2) :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_kerberos_manipulation.yml" target="_blank" rel="noopener">Kerberos Manipulation</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules-threat-hunting/windows/builtin/security/win_security_susp_failed_logon_for_service_account.yml" target="_blank" rel="noopener">Potential Kerberos Pre-Authentication Failure for Machine Accounts</a></td><td>medium</td></tr>
+</tbody>
+</table>
+</div>
+<p>SigmaHQ couvre les comptes machine (<em>Potential Kerberos Pre-Authentication Failure for Machine Accounts</em>) et les codes d&rsquo;erreur rares (<em>Kerberos Manipulation</em>). La pulvérisation se détecte par corrélation :</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Kerberos pre-authentication failure (bad password)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">dd0a2361-c873-5010-baae-d46946db6cd6</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">Kerberos pre-authentication failed because of a wrong password.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4771</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.credential-access</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.t1110.003</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4771</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">Status</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;0x18&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Users mistyping their password</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">low</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nn">---</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Kerberos password spraying from a single source</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">4ef039c6-2e9c-5663-886c-4a6a5af1623b</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">correlation</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">value_count</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">rules</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">dd0a2361-c873-5010-baae-d46946db6cd6</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">group-by</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">IpAddress</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">timespan</span><span class="p">:</span><span class="w"> </span><span class="l">1h</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">gte</span><span class="p">:</span><span class="w"> </span><span class="m">10</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">field</span><span class="p">:</span><span class="w"> </span><span class="l">TargetUserName</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>Pulvérisation de mots de passe Kerberos</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4771</span> Status<span class="o">=</span><span class="s">&#34;0x18&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">bin</span> _time <span class="k">span</span><span class="o">=</span><span class="m">1h</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> <span class="nf">dc</span>(TargetUserName) <span class="k">as</span> comptes <span class="nf">values</span>(TargetUserName) <span class="k">as</span> exemples <span class="k">by</span> _time, IpAddress
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> comptes <span class="o">&gt;=</span> <span class="m">10</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">sort</span> - comptes
+</span></span></code></pre></div>
+<figcaption>Comptes visés par adresse</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Un mot de passe changé mais resté en cache sur un autre appareil produit des <code>0x18</code> réguliers depuis la même adresse.</li>
+<li>Les horloges désynchronisées donnent <code>0x25</code>, sans rapport avec une attaque.</li>
+<li>Les postes qui reviennent sur le réseau après une longue absence peuvent produire des échecs pour leur compte machine.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4768/">4768</a> — demande de TGT (succès ou échec)</li>
+<li><a href="/windows/4625/">4625</a> — échec d&rsquo;ouverture de session sur le serveur</li>
+<li><a href="/windows/4776/">4776</a> — validation NTLM (équivalent NTLM)</li>
+<li><a href="/windows/4740/">4740</a> — compte verrouillé</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4771" target="_blank" rel="noopener">Microsoft Learn — 4771: Kerberos pre-authentication failed</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

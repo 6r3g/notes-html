@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4672 — Special privileges assigned to new logon | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Session ouverte avec des privilèges sensibles (administrateur, sauvegarde, débogage) : repère des ouvertures de session à privilèges.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4672 — Special privileges assigned to new logon</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/privileged-access/">#privileged-access</a></li>
+  <li><a href="/tags/t1078/">#T1078</a></li>
+  <li><a href="/tags/t1078.002/">#T1078.002</a></li>
+  <li><a href="/tags/t1078.003/">#T1078.003</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4672 suit immédiatement un <a href="/windows/4624/">4624</a> quand la nouvelle session reçoit au moins un privilège sensible : <code>SeDebugPrivilege</code>, <code>SeTcbPrivilege</code>, <code>SeBackupPrivilege</code>, <code>SeRestorePrivilege</code>, <code>SeTakeOwnershipPrivilege</code>, <code>SeLoadDriverPrivilege</code>, <code>SeImpersonatePrivilege</code>, <code>SeSecurityPrivilege</code>, etc. En pratique, il marque <strong>toute ouverture de session d&rsquo;un administrateur</strong> et toutes celles des comptes système.</p>
+<p>Les deux événements partagent le même identifiant de session (<code>SubjectLogonId</code> ici, <code>TargetLogonId</code> dans 4624) : c&rsquo;est la clé pour savoir d&rsquo;où vient la session à privilèges.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Logon/Logoff</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Special Logon (<code>{0CCE921B-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès, sur toutes les machines</td></tr>
+<tr><td>Volume</td><td>Faible sur les postes, moyen sur les serveurs et les contrôleurs de domaine</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE921B-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des ouvertures de session spéciales</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SubjectUserSid</code>, <code>SubjectUserName</code>, <code>SubjectDomainName</code></td><td>Compte qui a reçu les privilèges</td></tr>
+<tr><td><code>SubjectLogonId</code></td><td>Session, à rapprocher de <code>TargetLogonId</code> dans 4624</td></tr>
+<tr><td><code>PrivilegeList</code></td><td>Privilèges sensibles attribués, un par ligne</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Comptes inattendus</strong> : un compte qui n&rsquo;est ni <code>SYSTEM</code>, ni <code>LOCAL SERVICE</code>, ni <code>NETWORK SERVICE</code>, ni un administrateur connu reçoit des privilèges sensibles. Tenez une liste des comptes autorisés.</li>
+<li><strong>Administrateurs du domaine hors de leur périmètre</strong> : un compte du niveau 0 qui ouvre une session sur un poste de travail ou un serveur applicatif (modèle d&rsquo;administration en niveaux).</li>
+<li><strong>Privilèges isolés</strong> : <code>SeDebugPrivilege</code> ou <code>SeTcbPrivilege</code> pour un compte de service qui n&rsquo;en a pas besoin ; <code>SeBackupPrivilege</code> pour un compte qui n&rsquo;est pas celui du logiciel de sauvegarde.</li>
+<li><strong>Origine</strong> : joindre 4624 sur l&rsquo;identifiant de session donne l&rsquo;adresse source et le type de connexion d&rsquo;une session administrateur.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4672</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1078/002/" target="_blank" rel="noopener">T1078.002</a> Domain Accounts</td><td>Compte d&rsquo;administration du domaine utilisé sur une machine inhabituelle</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1078/003/" target="_blank" rel="noopener">T1078.003</a> Local Accounts</td><td>Administrateur local (souvent le même mot de passe partout) qui se connecte à distance</td></tr>
+</tbody>
+</table>
+</div>
+<p>Un attaquant qui a obtenu des identifiants administrateur laisse un 4672 sur chaque machine où il ouvre une session. Les privilèges <code>SeBackupPrivilege</code> et <code>SeRestorePrivilege</code> suffisent à copier la base <code>NTDS.dit</code> ou la ruche <code>SAM</code> : leur apparition pour un compte inhabituel mérite une enquête.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4672</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-1</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Sid</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">SubjectUserSid</span><span class="p">;</span> <span class="n">User</span> <span class="p">=</span> <span class="s2">&#34;</span><span class="p">$(</span><span class="nv">$d</span><span class="p">.</span><span class="n">SubjectDomainName</span><span class="p">)</span><span class="s2">\</span><span class="p">$(</span><span class="nv">$d</span><span class="p">.</span><span class="n">SubjectUserName</span><span class="p">)</span><span class="s2">&#34;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="py">Sid</span> <span class="n">-notin</span> <span class="s1">&#39;S-1-5-18&#39;</span><span class="p">,</span> <span class="s1">&#39;S-1-5-19&#39;</span><span class="p">,</span> <span class="s1">&#39;S-1-5-20&#39;</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="py">User</span> <span class="o">-notlike</span> <span class="s1">&#39;*$&#39;</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Group-Object</span> <span class="n">User</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Count</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Count</span><span class="p">,</span> <span class="n">Name</span></span></span></code></pre></div>
+<figcaption>Comptes qui ont reçu des privilèges sensibles, hors comptes système</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">let</span> privs <span class="o">=</span> SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4672</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> SubjectUserSid <span class="o">!</span><span class="k">in</span> (<span class="s">&#34;S-1-5-18&#34;</span>, <span class="s">&#34;S-1-5-19&#34;</span>, <span class="s">&#34;S-1-5-20&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> SubjectUserName <span class="o">!</span><span class="k">endswith</span> <span class="s">&#34;$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, SubjectUserName, LogonId <span class="o">=</span> SubjectLogonId, PrivilegeList;
+</span></span><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4624</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> Computer, LogonId <span class="o">=</span> TargetLogonId, LogonType, IpAddress, WorkstationName
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">join</span> <span class="k">kind</span><span class="o">=</span><span class="k">inner</span> privs <span class="k">on</span> Computer, LogonId
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, SubjectUserName, LogonType, IpAddress, WorkstationName, PrivilegeList
+</span></span></code></pre></div>
+<figcaption>Sessions à privilèges et leur origine</figcaption>
+</figure><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">let</span> historique <span class="o">=</span> SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="k">between</span> (<span class="nf">ago</span>(<span class="m">30d</span>) .. <span class="nf">ago</span>(<span class="m">1d</span>)) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4672</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">distinct</span> Computer, SubjectUserName;
+</span></span><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4672</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> SubjectUserSid <span class="o">!</span><span class="k">in</span> (<span class="s">&#34;S-1-5-18&#34;</span>, <span class="s">&#34;S-1-5-19&#34;</span>, <span class="s">&#34;S-1-5-20&#34;</span>) <span class="k">and</span> SubjectUserName <span class="o">!</span><span class="k">endswith</span> <span class="s">&#34;$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">join</span> <span class="k">kind</span><span class="o">=</span><span class="k">leftanti</span> historique <span class="k">on</span> Computer, SubjectUserName
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Premier <span class="o">=</span> <span class="nf">min</span>(TimeGenerated) <span class="k">by</span> Computer, SubjectUserName
+</span></span></code></pre></div>
+<figcaption>Comptes à privilèges vus sur une machine pour la première fois</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4672&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">not</span> <span class="na">action.properties.SubjectUserSid</span> <span class="k">in</span> [<span class="s">&#39;S-1-5-18&#39;</span>, <span class="s">&#39;S-1-5-19&#39;</span>, <span class="s">&#39;S-1-5-20&#39;</span>]
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">not</span> <span class="na">action.properties.SubjectUserName</span> <span class="k">endswith</span> <span class="s">&#39;$&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Sessions <span class="o">=</span> <span class="nf">count</span>(), Machines <span class="o">=</span> <span class="nf">make_set</span>(<span class="na">host.hostname</span>) <span class="k">by</span> <span class="na">action.properties.SubjectUserName</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Sessions <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Comptes à privilèges hors comptes système</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>La règle SigmaHQ <em>User with Privileges Logon</em> (<code>94309181-d345-4cbf-b5fe-061769bdf9cb</code>) est rangée dans <code>rules-placeholder</code> : elle attend une liste de comptes autorisés, fournie par la variable <code>%Admins_Workstations%</code> au moment de la conversion. Version autonome, à compléter avec vos comptes :</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Sensitive privileges assigned to an unexpected account</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">360c5e63-5eb3-4ca4-ac3a-a8b8d4be5c79</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">Special privileges assigned to a logon session of an account that is not a system account nor a known administrator.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4672</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.privilege-escalation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.t1078</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4672</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_main_system</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">SubjectUserSid</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;S-1-5-18&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;S-1-5-19&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;S-1-5-20&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_main_computer</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">SubjectUserName|endswith</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;$&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_main_admins</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">SubjectUserName|startswith</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;adm-&#39;</span><span class="w">   </span><span class="c"># adapter à votre convention de nommage</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection and not 1 of filter_main_*</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Service accounts of backup, monitoring or deployment software</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">medium</span></span></span></code></pre></div>
+<figcaption>Privilèges sensibles pour un compte hors liste</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> (EventCode<span class="o">=</span><span class="m">4672</span> <span class="k">OR</span> EventCode<span class="o">=</span><span class="m">4624</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">eval</span> LogonId<span class="o">=</span><span class="nf">coalesce</span>(SubjectLogonId, TargetLogonId)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">eval</span> compte<span class="o">=</span><span class="nf">if</span>(EventCode<span class="o">=</span><span class="m">4672</span>, SubjectUserName, <span class="nf">null</span>())
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> <span class="nf">values</span>(compte) <span class="k">as</span> compte <span class="nf">values</span>(LogonType) <span class="k">as</span> type <span class="nf">values</span>(IpAddress) <span class="k">as</span> source
+</span></span><span class="line"><span class="cl">    <span class="nf">values</span>(PrivilegeList) <span class="k">as</span> privileges <span class="k">by</span> host, LogonId
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="nf">isnotnull</span>(compte) <span class="k">AND</span> <span class="k">NOT</span> <span class="nf">match</span>(compte, <span class="s">&#34;\$$&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">search</span> <span class="k">NOT</span> compte <span class="k">IN</span> (<span class="s">&#34;SYSTEM&#34;</span>, <span class="s">&#34;LOCAL SERVICE&#34;</span>, <span class="s">&#34;NETWORK SERVICE&#34;</span>)
+</span></span></code></pre></div>
+<figcaption>Sessions à privilèges avec leur origine</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Chaque ouverture de session de <code>SYSTEM</code> produit un 4672 : filtrez les SID <code>S-1-5-18</code>, <code>S-1-5-19</code> et <code>S-1-5-20</code> dès la collecte si le volume pose problème.</li>
+<li>Les comptes machine sur les contrôleurs de domaine reçoivent des privilèges sensibles à chaque connexion réseau.</li>
+<li>Les logiciels de sauvegarde, d&rsquo;inventaire et de déploiement utilisent des comptes de service dotés de <code>SeBackupPrivilege</code> ou de droits administrateur.</li>
+<li>Sans liste de comptes autorisés, l&rsquo;événement est surtout utile en investigation, pas en alerte.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4624/">4624</a> — ouverture de la session (même identifiant de session)</li>
+<li><a href="/windows/4648/">4648</a> — identifiants explicites à l&rsquo;origine de la session</li>
+<li><a href="/windows/4964/">4964</a> — membre d&rsquo;un groupe spécial connecté</li>
+<li><a href="/windows/4673/">4673</a> / <a href="/windows/4674/">4674</a> — utilisation de privilèges sensibles pendant la session</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4672" target="_blank" rel="noopener">Microsoft Learn — 4672(S): Special privileges assigned to new logon</a></li>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/audit-special-logon" target="_blank" rel="noopener">Microsoft Learn — Audit Special Logon</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

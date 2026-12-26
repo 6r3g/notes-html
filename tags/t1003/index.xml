@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1003 on NOTES.6R3G.FR</title>
+		<link>/tags/t1003/</link>
+		<description>Recent content in T1003 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1003/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4794 — An attempt was made to set the Directory Services Restore Mode administrator password</title>
+				<link>/windows/4794/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4794/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4794 est enregistré sur un contrôleur de domaine quand le mot de passe du compte administrateur du mode de restauration des services d&amp;rsquo;annuaire (DSRM) est défini, par &lt;code&gt;ntdsutil &amp;quot;set dsrm password&amp;quot;&lt;/code&gt; notamment.&lt;/p&gt;&#xA;&lt;p&gt;Ce compte local du DC sert à démarrer en mode restauration. Avec la valeur de registre &lt;code&gt;DsrmAdminLogonBehavior = 2&lt;/code&gt;, il peut aussi ouvrir une session réseau quand l&amp;rsquo;annuaire tourne normalement : un attaquant qui connaît son mot de passe (ou son hachage) garde alors un accès administrateur au DC, indépendant des comptes du domaine.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

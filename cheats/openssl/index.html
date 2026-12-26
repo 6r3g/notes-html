@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openssl | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Cheats navi : openssl, certificate, encryption.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">openssl</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/openssl/">#openssl</a></li>
+  <li><a href="/tags/certificate/">#certificate</a></li>
+  <li><a href="/tags/encryption/">#encryption</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#general-openssl-commands"><span class="t">1.  General OpenSSL Commands</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#converting-between-the-different-encoding"><span class="t">2.  Converting between the different encoding</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#validating-certificates-and-keys-using-openssl"><span class="t">3.  Validating certificates and keys using OpenSSL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#debugging-using-openssl"><span class="t">4.  Debugging using OpenSSL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#variables"><span class="t">5.  Variables</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <aside class="note note-info" role="note">
+<p class="note-label"><strong>Info:</strong></p>
+<p>Note générée depuis <a href="https://github.com/6r3g/cheats/blob/main/openssl.cheat" target="_blank" rel="noopener"><code>openssl.cheat</code></a>, le cheat navi qui fait référence : modifiez le cheat, pas cette note.</p>
+</aside><h2 id="general-openssl-commands">General OpenSSL Commands<a class="pil" href="#general-openssl-commands" aria-label="Link to this section">§</a></h2><p>Create a new signing request and key</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> req <span class="l">-new</span> <span class="l">-newkey</span> rsa:<span class="nv">&lt;RSA_LENGTH&gt;</span> <span class="l">-nodes</span> <span class="l">-out</span> <span class="nv">&lt;OUTPUT_CSR&gt;</span> <span class="l">-keyout</span> <span class="nv">&lt;OUTPUT_KEY&gt;</span>
+</span></span></code></pre></div><p>Create a new self-signed certificate</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> req <span class="l">-x509</span> <span class="l">-sha256</span> <span class="l">-nodes</span> <span class="l">-days</span> <span class="nv">&lt;VALIDITY&gt;</span> <span class="l">-newkey</span> rsa:<span class="nv">&lt;RSA_LENGTH&gt;</span> <span class="l">-out</span> <span class="nv">&lt;OUTPUT_CRT&gt;</span> <span class="l">-keyout</span> <span class="nv">&lt;OUTPUT_KEY&gt;</span>
+</span></span></code></pre></div><p>Create a signing request from existing key</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> req <span class="l">-out</span> <span class="nv">&lt;OUTPUT_CSR&gt;</span> <span class="l">-key</span> <span class="nv">&lt;INPUT_KEY&gt;</span> <span class="l">-new</span>
+</span></span></code></pre></div><p>Create a signing request from existing certificate and key</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> x509 <span class="l">-x509toreq</span> <span class="l">-out</span> <span class="nv">&lt;OUTPUT_CSR&gt;</span> <span class="l">-in</span> <span class="nv">&lt;INPUT_CRT&gt;</span> <span class="l">-signkey</span> <span class="nv">&lt;INPUT_KEY&gt;</span>
+</span></span></code></pre></div><p>Remove a passphrase from a private key</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> rsa <span class="l">-in</span> <span class="nv">&lt;INPUT_KEY&gt;</span> <span class="l">-out</span> <span class="nv">&lt;OUTPUT_PLAINTEXT_KEY&gt;</span>
+</span></span></code></pre></div><h2 id="converting-between-the-different-encoding">Converting between the different encoding<a class="pil" href="#converting-between-the-different-encoding" aria-label="Link to this section">§</a></h2><p>Convert a DER encoded file to a PEM encoded file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> x509 <span class="l">-inform</span> der <span class="l">-in</span> <span class="nv">&lt;INPUT_CRT&gt;</span> <span class="l">-out</span> <span class="nv">&lt;OUTPUT_PEM&gt;</span>
+</span></span></code></pre></div><p>Convert a PEM encoded file to a DER encoded file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> x509 <span class="l">-outform</span> der <span class="l">-in</span> <span class="nv">&lt;INPUT_PEM&gt;</span> <span class="l">-out</span> <span class="nv">&lt;OUTPUT_CRT&gt;</span>
+</span></span></code></pre></div><p>Convert a PKCS12 encoded file containing a private key and certificates to PEM</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> pkcs12 <span class="l">-in</span> <span class="nv">&lt;INPUT_PKCS12&gt;</span> <span class="l">-out</span> <span class="nv">&lt;OUTPUT_PEM&gt;</span> <span class="l">-nodes</span>
+</span></span></code></pre></div><p>Extract the private key from a PKCS12 encoded file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> pkcs12 <span class="l">-in</span> <span class="nv">&lt;INPUT_PKCS12&gt;</span> <span class="l">-out</span> <span class="nv">&lt;OUTPUT_PEM&gt;</span> <span class="l">-nodes</span> <span class="l">-nocerts</span>
+</span></span></code></pre></div><p>Extract the certificate from a PKCS12 encoded file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> pkcs12 <span class="l">-in</span> <span class="nv">&lt;INPUT_PKCS12&gt;</span> <span class="l">-out</span> <span class="nv">&lt;OUTPUT_PEM&gt;</span> <span class="l">-nodes</span> <span class="l">-nokeys</span>
+</span></span></code></pre></div><p>Convert a PEM certificate file and a private key to PKCS12 encoded file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> pkcs12 <span class="l">-export</span> <span class="l">-out</span> <span class="nv">&lt;OUTPUT_PKCS12&gt;</span> <span class="l">-inkey</span> <span class="nv">&lt;INPUT_KEY&gt;</span> <span class="l">-in</span> <span class="nv">&lt;INPUT_CRT&gt;</span> <span class="l">-certfile</span> <span class="nv">&lt;INPUT_CRT&gt;</span>
+</span></span></code></pre></div><h2 id="validating-certificates-and-keys-using-openssl">Validating certificates and keys using OpenSSL<a class="pil" href="#validating-certificates-and-keys-using-openssl" aria-label="Link to this section">§</a></h2><p>Validate a certificate signing request</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> req <span class="l">-text</span> <span class="l">-noout</span> <span class="l">-verify</span> <span class="l">-in</span> <span class="nv">&lt;OUTPUT_CSR&gt;</span>
+</span></span></code></pre></div><p>Validate a private key</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> rsa <span class="l">-in</span> <span class="nv">&lt;INPUT_KEY&gt;</span> <span class="l">-check</span>
+</span></span></code></pre></div><p>Validate a certificate</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> x509 <span class="l">-in</span> <span class="nv">&lt;INPUT_CRT&gt;</span> <span class="l">-text</span> <span class="l">-noout</span>
+</span></span></code></pre></div><p>Validate a PKCS12 file (.pfx or .p12)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> pkcs12 <span class="l">-info</span> <span class="l">-in</span> <span class="nv">&lt;INPUT_PKCS12&gt;</span>
+</span></span></code></pre></div><h2 id="debugging-using-openssl">Debugging using OpenSSL<a class="pil" href="#debugging-using-openssl" aria-label="Link to this section">§</a></h2><p>Compare the MD5 hash of a certificate</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> x509 <span class="l">-noout</span> <span class="l">-modulus</span> <span class="l">-in</span> <span class="nv">&lt;INPUT_CRT&gt;</span> <span class="o">|</span> <span class="nf">openssl</span> md5
+</span></span></code></pre></div><p>Compare the MD5 hash of a private key</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> rsa <span class="l">-noout</span> <span class="l">-modulus</span> <span class="l">-in</span> <span class="nv">&lt;INPUT_KEY&gt;</span> <span class="o">|</span> <span class="nf">openssl</span> md5
+</span></span></code></pre></div><p>Compare the MD5 hash of a certificate signing request</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> req <span class="l">-noout</span> <span class="l">-modulus</span> <span class="l">-in</span> <span class="nv">&lt;INPUT_CSR&gt;</span> <span class="o">|</span> <span class="nf">openssl</span> md5
+</span></span></code></pre></div><p>Display the server certificate chain</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> s_client <span class="l">-connect</span> <span class="nv">&lt;URL&gt;</span>:<span class="nv">&lt;PORT&gt;</span>
+</span></span></code></pre></div><p>Check an smtp connexion and show cert</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> s_client <span class="l">-connect</span> <span class="nv">&lt;fqdn&gt;</span>:25 <span class="l">-starttls</span> smtp <span class="l">-showcerts</span>
+</span></span></code></pre></div><p>Check an ldap starttls connexion and show cert</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> s_client <span class="l">-connect</span> <span class="nv">&lt;fqdn&gt;</span>:389 <span class="l">-starttls</span> ldap <span class="l">-showcerts</span>
+</span></span></code></pre></div><p>Check an ldaps connexion and show cert</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> s_client <span class="l">-connect</span> <span class="nv">&lt;fqdn&gt;</span>:636 <span class="l">-showcerts</span>
+</span></span></code></pre></div><p>Grab a cert from server</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> s_client <span class="l">-showcerts</span> <span class="l">-connect</span> <span class="nv">&lt;fqdn&gt;</span>:443 <span class="o">&lt;</span> /dev/null <span class="o">|</span> <span class="nf">sed</span> <span class="l">-ne</span> <span class="s1">&#39;/-BEGIN CERTIFICATE-/,/-END CERTIFICATE-/p&#39;</span>
+</span></span></code></pre></div><p>Show authority who sign a cert</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">echo</span> <span class="s1">&#39;&#39;</span> <span class="o">|</span> <span class="nf">openssl</span> s_client <span class="l">-connect</span> <span class="nv">&lt;fqdn&gt;</span>:443 <span class="o">2&gt;</span>/dev/null <span class="o">|</span> <span class="nf">openssl</span> x509 <span class="l">-noout</span> <span class="l">-issuer</span> <span class="l">-nameopt</span> multiline <span class="o">|</span> <span class="nf">grep</span> organizationName <span class="o">|</span> <span class="nf">cut</span> <span class="l">-d</span> <span class="s2">&#34;=&#34;</span> <span class="l">-f2</span> <span class="o">|</span> <span class="nf">sed</span> <span class="l">-ne</span> <span class="s1">&#39;s/ //p&#39;</span>
+</span></span></code></pre></div><p>Sensible/common default alternatives</p>
+<p>Attempt to find files with the appropriate endings, default to everything.</p>
+<h2 id="variables">Variables<a class="pil" href="#variables" aria-label="Link to this section">§</a></h2><p>Les <code>&lt;variables&gt;</code> sont à remplacer par une valeur ; navi propose les valeurs données par les commandes de la section « Variables ».</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Variable</th><th>Valeurs proposées par</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&lt;VALIDITY&gt;</code></td><td><code>printf &quot;DAYS\tCOMMENT\n1\ta day\n30\ta month\n365\ta year\n730\ttwo years&quot;</code></td></tr>
+<tr><td><code>&lt;RSA_LENGTH&gt;</code></td><td><code>printf &quot;KEY LENGTH\tCOMMENT\n2048\t\tDefault\n4096\t\tBetter\n8192\t\tSlow?&quot;</code></td></tr>
+<tr><td><code>&lt;INPUT_PKCS12&gt;</code></td><td><code>ls -a | grep -e &quot;\(.pfx\|.p12\)&quot;       || ls -a</code></td></tr>
+<tr><td><code>&lt;INPUT_CSR&gt;</code></td><td><code>ls -a | grep -e &quot;\(.csr\)&quot;             || ls -a</code></td></tr>
+<tr><td><code>&lt;INPUT_KEY&gt;</code></td><td><code>ls -a | grep -e &quot;\(.key\|.pem\)&quot;       || ls -a</code></td></tr>
+<tr><td><code>&lt;INPUT_CRT&gt;</code></td><td><code>ls -a | grep -e &quot;\(.crt\|.cer\|.der\)&quot; || ls -a</code></td></tr>
+<tr><td><code>&lt;INPUT_PEM&gt;</code></td><td><code>ls -a | grep -e &quot;\(.pem\)&quot;             || ls -a</code></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1562.004 on NOTES.6R3G.FR</title>
+		<link>/tags/t1562.004/</link>
+		<description>Recent content in T1562.004 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1562.004/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>5157 — The Windows Filtering Platform has blocked a connection</title>
+				<link>/windows/5157/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/5157/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;5157 est enregistré par la plateforme de filtrage Windows (WFP) pour chaque connexion bloquée, avec le processus (&lt;code&gt;Application&lt;/code&gt;), le sens, les adresses et les ports. C&amp;rsquo;est une journalisation réseau par processus intégrée à Windows, comparable à l&amp;rsquo;événement 3 de Sysmon.&lt;/p&gt;&#xA;&lt;p&gt;Un agent de sécurité dont les connexions sont bloquées alors que le pare-feu n&amp;rsquo;a pas été configuré pour cela signale un outil comme EDRSilencer, qui ajoute des filtres WFP pour couper l&amp;rsquo;EDR de sa console.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>5441 — The following filter was present when the Windows Filtering Platform Base Filtering Engine started</title>
+				<link>/windows/5441/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/5441/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;em&gt;Événement hors du guide Yamato, retenu parce que SigmaHQ le couvre.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;5441 est enregistré au démarrage du moteur de filtrage de base (BFE), une fois &lt;strong&gt;par filtre persistant&lt;/strong&gt; présent. C&amp;rsquo;est un inventaire, à chaque démarrage, de tous les filtres WFP enregistrés : pare-feu Windows, produits de sécurité, VPN.&lt;/p&gt;&#xA;&lt;p&gt;Un outil comme EDRSilencer ajoute des filtres persistants qui bloquent le trafic sortant des agents de sécurité ; après redémarrage, ces filtres réapparaissent dans 5441 avec leur nom (&lt;code&gt;Custom Outbound Filter&lt;/code&gt; par défaut).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>5447 — A Windows Filtering Platform filter has been changed</title>
+				<link>/windows/5447/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/5447/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;em&gt;Événement hors du guide Yamato, retenu parce que SigmaHQ le couvre.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;5447 est enregistré chaque fois qu&amp;rsquo;un filtre de la plateforme de filtrage Windows est ajouté ou supprimé pendant le fonctionnement. Les mises à jour de règles de pare-feu par GPO en produisent beaucoup.&lt;/p&gt;&#xA;&lt;p&gt;Deux outils offensifs connus y laissent une signature : &lt;strong&gt;EDRSilencer&lt;/strong&gt; (filtres &lt;code&gt;Custom Outbound Filter&lt;/code&gt; qui bloquent le trafic des agents EDR) et &lt;strong&gt;NoFilter&lt;/strong&gt; (abus de WFP pour obtenir un jeton SYSTEM, filtre &lt;code&gt;RonPolicy&lt;/code&gt;).&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

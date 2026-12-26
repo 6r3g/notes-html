@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Privilege-Use on NOTES.6R3G.FR</title>
+		<link>/tags/privilege-use/</link>
+		<description>Recent content in Privilege-Use on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/privilege-use/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4673 — A privileged service was called</title>
+				<link>/windows/4673/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4673/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4673 est enregistré quand un processus appelle un service système qui exige un privilège (&lt;code&gt;SeTcbPrivilege&lt;/code&gt;, &lt;code&gt;SeLoadDriverPrivilege&lt;/code&gt;, &lt;code&gt;SeDebugPrivilege&lt;/code&gt;…). Il existe en succès et en échec ; l&amp;rsquo;échec indique qu&amp;rsquo;un processus a tenté d&amp;rsquo;utiliser un privilège qu&amp;rsquo;il n&amp;rsquo;a pas.&lt;/p&gt;&#xA;&lt;p&gt;Le volume en succès est élevé ; les cas utiles sont précis : chargement de pilote par un processus inhabituel (pilote vulnérable apporté par l&amp;rsquo;attaquant, BYOVD), ou appel refusé à &lt;code&gt;LsaRegisterLogonProcess()&lt;/code&gt; par un outil Kerberos lancé sans droits.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4674 — An operation was attempted on a privileged object</title>
+				<link>/windows/4674/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4674/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4674 est enregistré quand un processus utilise un privilège sensible pour agir sur un objet protégé : base de données du gestionnaire de services (SCM), clé de registre, fichier. Comme &lt;a href=&#34;/windows/4673/&#34;&gt;4673&lt;/a&gt;, il est bavard en succès et utile sur des cas précis.&lt;/p&gt;&#xA;&lt;p&gt;Le cas le plus documenté : l&amp;rsquo;ouverture de la base des services (&lt;code&gt;ObjectType = SC_MANAGER OBJECT&lt;/code&gt;, &lt;code&gt;ObjectName = ServicesActive&lt;/code&gt;) avec &lt;code&gt;SeTakeOwnershipPrivilege&lt;/code&gt; par un autre compte que le gestionnaire de services lui-même, typique de la création de service à distance.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4673 — A privileged service was called | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Appel d&#39;un service privilégié avec un privilège sensible : chargement de pilote, enregistrement de processus de connexion, échecs révélateurs.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4673 — A privileged service was called</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/privilege-use/">#privilege-use</a></li>
+  <li><a href="/tags/privilege-escalation/">#privilege-escalation</a></li>
+  <li><a href="/tags/t1543.003/">#T1543.003</a></li>
+  <li><a href="/tags/t1068/">#T1068</a></li>
+  <li><a href="/tags/t1558/">#T1558</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4673 est enregistré quand un processus appelle un service système qui exige un privilège (<code>SeTcbPrivilege</code>, <code>SeLoadDriverPrivilege</code>, <code>SeDebugPrivilege</code>…). Il existe en succès et en échec ; l&rsquo;échec indique qu&rsquo;un processus a tenté d&rsquo;utiliser un privilège qu&rsquo;il n&rsquo;a pas.</p>
+<p>Le volume en succès est élevé ; les cas utiles sont précis : chargement de pilote par un processus inhabituel (pilote vulnérable apporté par l&rsquo;attaquant, BYOVD), ou appel refusé à <code>LsaRegisterLogonProcess()</code> par un outil Kerberos lancé sans droits.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Privilege Use</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Sensitive Privilege Use (<code>{0CCE9228-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Échec sur toutes les machines ; succès seulement si le volume est maîtrisé</td></tr>
+<tr><td>Volume</td><td>Élevé en succès</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9228-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit de l&#39;utilisation des privilèges sensibles</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SubjectUserName</code>, <code>SubjectLogonId</code></td><td>Compte du processus</td></tr>
+<tr><td><code>ObjectServer</code></td><td><code>Security</code>, <code>NT Local Security Authority / Authentication Service</code>…</td></tr>
+<tr><td><code>Service</code></td><td>Service appelé (<code>LsaRegisterLogonProcess()</code>, <code>-</code>)</td></tr>
+<tr><td><code>PrivilegeList</code></td><td>Privilège utilisé</td></tr>
+<tr><td><code>ProcessName</code>, <code>ProcessId</code></td><td>Processus appelant</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Pilotes</strong> : <code>SeLoadDriverPrivilege</code> utilisé par un processus hors liste (outils de pilotes vulnérables, rootkits).</li>
+<li><strong>Échec sur LsaRegisterLogonProcess</strong> : un outil (Rubeus, Kekeo) essaie d&rsquo;enregistrer un processus de connexion sans être SYSTEM.</li>
+<li><strong>SeTcbPrivilege refusé</strong> : tentative d&rsquo;agir comme partie du système d&rsquo;exploitation.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4673</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1543/003/" target="_blank" rel="noopener">T1543.003</a> Windows Service</td><td>Pilote chargé avec SeLoadDriverPrivilege</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1068/" target="_blank" rel="noopener">T1068</a> Exploitation for Privilege Escalation</td><td>Pilote vulnérable apporté (BYOVD)</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1558/" target="_blank" rel="noopener">T1558</a> Steal or Forge Kerberos Tickets</td><td>Échec de LsaRegisterLogonProcess par un outil Kerberos</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4673</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-1</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="k">Process</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">ProcessName</span><span class="p">;</span> <span class="n">Privilege</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">PrivilegeList</span><span class="p">;</span> <span class="n">Service</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">Service</span><span class="p">;</span> <span class="n">User</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">SubjectUserName</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="py">Privilege</span> <span class="o">-match</span> <span class="s1">&#39;SeLoadDriver|SeTcb&#39;</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="k">Process</span> <span class="o">-notlike</span> <span class="s1">&#39;C:\Windows\System32\*&#39;</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Format-Table</span> <span class="n">-AutoSize</span></span></span></code></pre></div>
+<figcaption>Privilèges sensibles utilisés par des processus inhabituels</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4673</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> PrivilegeList <span class="k">has</span> <span class="s">&#34;SeLoadDriverPrivilege&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="nf">not</span>(ProcessName <span class="k">startswith</span> <span class="s">@&#34;C:\Windows\System32\&#34;</span>) <span class="k">and</span> <span class="nf">not</span>(ProcessName <span class="k">startswith</span> <span class="s">@&#34;C:\Program Files&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Nombre <span class="o">=</span> <span class="nf">count</span>() <span class="k">by</span> Computer, ProcessName, SubjectUserName
+</span></span></code></pre></div>
+<figcaption>Chargement de pilote par des processus inhabituels</figcaption>
+</figure><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4673</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Service <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;Service&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Service <span class="o">==</span> <span class="s">&#34;LsaRegisterLogonProcess()&#34;</span> <span class="k">and</span> Keywords <span class="k">has</span> <span class="s">&#34;0x8010000000000000&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, SubjectUserName, ProcessName
+</span></span></code></pre></div>
+<figcaption>Échecs d&#39;appel à LsaRegisterLogonProcess</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4673&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.PrivilegeList</span> <span class="k">contains</span> <span class="s">&#39;SeLoadDriverPrivilege&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">not</span> <span class="na">action.properties.ProcessName</span> <span class="k">startswith~</span> <span class="s">&#39;C:\Windows\System32&#39;</span> <span class="k">and</span> <span class="k">not</span> <span class="na">action.properties.ProcessName</span> <span class="k">startswith~</span> <span class="s">&#39;C:\Program Files&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Nombre <span class="o">=</span> <span class="nf">count</span>() <span class="k">by</span> <span class="na">host.hostname</span>, <span class="na">action.properties.ProcessName</span>, <span class="na">action.properties.SubjectUserName</span>
+</span></span></code></pre></div>
+<figcaption>Chargement de pilote par des processus inhabituels</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règles SigmaHQ qui utilisent 4673 (2) :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_user_couldnt_call_priv_service_lsaregisterlogonprocess.yml" target="_blank" rel="noopener">User Couldn&rsquo;t Call a Privileged Service &lsquo;LsaRegisterLogonProcess&rsquo;</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_user_driver_loaded.yml" target="_blank" rel="noopener">Potential Privileged System Service Operation - SeLoadDriverPrivilege</a></td><td>medium</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">User Couldn&#39;t Call a Privileged Service &#39;LsaRegisterLogonProcess&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">6daac7fc-77d1-449a-a71a-e6b4d59a0e54</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">The &#39;LsaRegisterLogonProcess&#39; function verifies that the application making the function call is a logon process by checking that it has the SeTcbPrivilege privilege set. Possible Rubeus tries to get a handle to LSA.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://posts.specterops.io/hunting-in-active-directory-unconstrained-delegation-forests-trusts-71f2b33688e1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">author</span><span class="p">:</span><span class="w"> </span><span class="l">Roberto Rodriguez (source), Ilyas Ochkov (rule), oscd.community</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="ld">2019-10-24</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">modified</span><span class="p">:</span><span class="w"> </span><span class="ld">2022-12-25</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.credential-access</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.lateral-movement</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.privilege-escalation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.t1558.003</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4673</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">Service</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;LsaRegisterLogonProcess()&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">Keywords</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;0x8010000000000000&#39;</span><span class="w">     </span><span class="c"># failure</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Unknown</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>User Couldn&#39;t Call a Privileged Service &#39;LsaRegisterLogonProcess&#39;</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4673</span> PrivilegeList<span class="o">=</span><span class="s">&#34;*SeLoadDriverPrivilege*&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">NOT</span> <span class="nf">like</span>(ProcessName, <span class="s">&#34;C:\\Windows\\System32\\%&#34;</span>) <span class="k">AND</span> <span class="k">NOT</span> <span class="nf">like</span>(ProcessName, <span class="s">&#34;C:\\Program Files%&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> count <span class="k">by</span> host, ProcessName, SubjectUserName
+</span></span></code></pre></div>
+<figcaption>Chargement de pilote par des processus inhabituels</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>En succès, les navigateurs, Teams et les outils Sysinternals utilisent <code>SeLoadDriverPrivilege</code> ou d&rsquo;autres privilèges en permanence.</li>
+<li>Certains logiciels mal écrits produisent des milliers d&rsquo;échecs (privilège demandé par précaution).</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4674/">4674</a> — opération sur un objet privilégié</li>
+<li><a href="/windows/4672/">4672</a> — privilèges attribués à la session</li>
+<li><a href="/windows/4697/">4697</a> — service installé</li>
+<li><a href="/windows/4611/">4611</a> — processus de connexion enregistré</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4673" target="_blank" rel="noopener">Microsoft Learn — 4673: A privileged service was called</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_user_couldnt_call_priv_service_lsaregisterlogonprocess.yml" target="_blank" rel="noopener">SigmaHQ — win_security_user_couldnt_call_priv_service_lsaregisterlogonprocess.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

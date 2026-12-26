@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Discovery on NOTES.6R3G.FR</title>
+		<link>/tags/discovery/</link>
+		<description>Recent content in Discovery on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/discovery/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4661 — A handle to an object was requested</title>
+				<link>/windows/4661/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4661/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4661 est enregistré quand un processus demande un descripteur (handle) sur un objet de la base SAM ou de l&amp;rsquo;annuaire. Sur un contrôleur de domaine, les requêtes SAMR (&lt;code&gt;net user /domain&lt;/code&gt;, &lt;code&gt;net group &amp;quot;Domain Admins&amp;quot; /domain&lt;/code&gt;, SharpHound) produisent des 4661 avec &lt;code&gt;ObjectServer = Security Account Manager&lt;/code&gt; et des objets &lt;code&gt;SAM_USER&lt;/code&gt;, &lt;code&gt;SAM_GROUP&lt;/code&gt; ou &lt;code&gt;SAM_DOMAIN&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;&lt;code&gt;ObjectName&lt;/code&gt; contient alors le SID de l&amp;rsquo;objet : on reconnaît directement les lectures du groupe Domain Admins (&lt;code&gt;-512&lt;/code&gt;) ou du compte Administrateur intégré (&lt;code&gt;-500&lt;/code&gt;).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4799 — A security-enabled local group membership was enumerated</title>
+				<link>/windows/4799/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4799/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4799 est enregistré quand un processus lit la liste des membres d&amp;rsquo;un groupe local de sécurité, sur la machine qui possède le groupe. Les commandes &lt;code&gt;net localgroup administrators&lt;/code&gt;, &lt;code&gt;Get-LocalGroupMember&lt;/code&gt;, les outils de reconnaissance comme SharpHound ou les scripts de post-exploitation produisent cet événement.&lt;/p&gt;&#xA;&lt;p&gt;Le volume naturel est élevé (Explorateur, consoles d&amp;rsquo;administration, agents de gestion) : l&amp;rsquo;intérêt est dans &lt;code&gt;CallerProcessName&lt;/code&gt;, le processus qui a fait la lecture, et dans le groupe visé.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

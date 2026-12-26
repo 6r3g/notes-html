@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4755 — A security-enabled universal group was changed | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Modification d&#39;un groupe de sécurité universel : renommage, changement de nom pré-Windows 2000 ou de SID History.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4755 — A security-enabled universal group was changed</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/groups/">#groups</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1134.005/">#T1134.005</a></li>
+  <li><a href="/tags/cve-2024-37085/">#cve-2024-37085</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4755 est enregistré quand les attributs d&rsquo;un groupe de sécurité universel changent : nom (<code>SamAccountName</code>), historique de SID (<code>SidHistory</code>), type ou étendue. Les changements d&rsquo;appartenance ont leurs propres événements (4728 / 4732 / 4756). Les groupes universels sont répliqués dans le catalogue global de la forêt ; les plus sensibles (Enterprise Admins, Schema Admins) sont dans le domaine racine. L&rsquo;événement est écrit sur le contrôleur de domaine qui a traité la modification.</p>
+<p>Deux cas méritent l&rsquo;attention : le renommage d&rsquo;un groupe existant vers un nom qui donne des droits ailleurs (ESX Admins), et l&rsquo;ajout d&rsquo;un SID History qui fait hériter le groupe des droits d&rsquo;un autre groupe.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Account Management</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Security Group Management (<code>{0CCE9237-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès, sur les contrôleurs de domaine</td></tr>
+<tr><td>Volume</td><td>Faible</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9237-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit de la gestion des groupes de sécurité</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SubjectUserName</code>, <code>SubjectDomainName</code>, <code>SubjectLogonId</code></td><td>Auteur de l&rsquo;opération et sa session</td></tr>
+<tr><td><code>TargetUserName</code>, <code>TargetDomainName</code></td><td>Nom du groupe</td></tr>
+<tr><td><code>TargetSid</code></td><td>SID du groupe : plus fiable que le nom, qui dépend de la langue et peut être renommé</td></tr>
+<tr><td><code>SamAccountName</code></td><td>Nouveau nom pré-Windows 2000, <code>-</code> s&rsquo;il n&rsquo;a pas changé</td></tr>
+<tr><td><code>SidHistory</code></td><td>Nouvel historique de SID, <code>-</code> s&rsquo;il n&rsquo;a pas changé</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Renommage</strong> : <code>SamAccountName</code> différent de <code>-</code>, surtout vers un nom sensible.</li>
+<li><strong>SID History</strong> : toute valeur autre que <code>-</code> hors migration de domaine planifiée.</li>
+<li><strong>Groupe à privilèges</strong> : modification d&rsquo;un groupe sensible par un compte inhabituel.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4755</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1098/" target="_blank" rel="noopener">T1098</a> Account Manipulation</td><td>Groupe renommé pour obtenir des droits accordés par nom</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1134/005/" target="_blank" rel="noopener">T1134.005</a> SID-History Injection</td><td><code>SidHistory</code> renseigné sur le groupe</td></tr>
+</tbody>
+</table>
+</div>
+<p>La vulnérabilité CVE-2024-37085 des hyperviseurs ESXi joints au domaine donne les droits d&rsquo;administration complets aux membres d&rsquo;un groupe AD nommé <code>ESX Admins</code>, même s&rsquo;il est créé ou renommé après coup. La règle SigmaHQ <em>Potential Exploitation of CVE-2024-37085</em> repère toute création, modification ou ajout de membre sur un groupe portant ce nom.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4755</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-30</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="nb">Group </span><span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">TargetUserName</span><span class="p">;</span> <span class="n">NewSam</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">SamAccountName</span><span class="p">;</span> <span class="n">SidHistory</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">SidHistory</span><span class="p">;</span> <span class="n">By</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">SubjectUserName</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="py">NewSam</span> <span class="o">-ne</span> <span class="s1">&#39;-&#39;</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="py">SidHistory</span> <span class="o">-ne</span> <span class="s1">&#39;-&#39;</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Format-Table</span> <span class="n">-AutoSize</span></span></span></code></pre></div>
+<figcaption>Groupes renommés ou dotés d&#39;un SID History</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">30d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4755</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> (<span class="nf">isnotempty</span>(SamAccountName) <span class="k">and</span> SamAccountName <span class="o">!=</span> <span class="s">&#34;-&#34;</span>) <span class="k">or</span> (<span class="nf">isnotempty</span>(SidHistory) <span class="k">and</span> SidHistory <span class="o">!</span><span class="k">in</span> (<span class="s">&#34;-&#34;</span>, <span class="s">&#34;%%1793&#34;</span>))
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, Groupe <span class="o">=</span> TargetUserName, SamAccountName, SidHistory, Auteur <span class="o">=</span> SubjectUserName
+</span></span></code></pre></div>
+<figcaption>Renommages et SID History</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">30d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4755&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> (<span class="na">action.properties.SamAccountName</span> <span class="o">!=</span> <span class="kc">null</span> <span class="k">and</span> <span class="na">action.properties.SamAccountName</span> <span class="o">!=</span> <span class="s">&#39;-&#39;</span>) <span class="k">or</span> (<span class="na">action.properties.SidHistory</span> <span class="o">!=</span> <span class="kc">null</span> <span class="k">and</span> <span class="k">not</span> <span class="na">action.properties.SidHistory</span> <span class="k">in</span> [<span class="s">&#39;-&#39;</span>, <span class="s">&#39;%%1793&#39;</span>])
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">select</span> timestamp, <span class="na">host.hostname</span>, <span class="na">action.properties.TargetUserName</span>, <span class="na">action.properties.SamAccountName</span>, <span class="na">action.properties.SidHistory</span>, <span class="na">action.properties.SubjectUserName</span>
+</span></span></code></pre></div>
+<figcaption>Renommages et SID History</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règle SigmaHQ qui utilise 4755 :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules-emerging-threats/2024/Exploits/CVE-2024-37085/win_security_exploit_cve_2024_37085_esxi_admins_group.yml" target="_blank" rel="noopener">Potential Exploitation of CVE-2024-37085 - Suspicious ESX Admins Group Activity</a></td><td>high</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Potential Exploitation of CVE-2024-37085 - Suspicious ESX Admins Group Activity</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">47a1658b-67a4-48e2-8ab1-c10437fc0148</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p">|</span><span class="sd">
+</span></span></span><span class="line"><span class="cl"><span class="sd">    Detects any creation or modification to a windows domain group with the name &#34;ESX Admins&#34;.
+</span></span></span><span class="line"><span class="cl"><span class="sd">    This could indicates a potential exploitation attempt of CVE-2024-37085, which allows an attacker to elevate their privileges to full administrative access on an domain-joined ESXi hypervisor.
+</span></span></span><span class="line"><span class="cl"><span class="sd">    VMware ESXi hypervisors joined to an Active Directory domain consider any member of a domain group named &#34;ESX Admins&#34; to have full administrative access by default.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://www.microsoft.com/en-us/security/blog/2024/07/29/ransomware-operators-exploit-esxi-hypervisor-vulnerability-for-mass-encryption/</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">author</span><span class="p">:</span><span class="w"> </span><span class="l">Nasreddine Bencherchali (Nextron Systems)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="ld">2024-07-30</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.execution</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">cve.2024-37085</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">detection.emerging-threats</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="m">4727</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="m">4728</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="m">4731</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="m">4737</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="m">4754</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="m">4755</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="m">4756</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">keyword_group</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="s1">&#39;ESX Admins&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection and keyword_group</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Unknown</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>Potential Exploitation of CVE-2024-37085 - Suspicious ESX Admins Group Activity</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4755</span> (SamAccountName<span class="o">!=</span><span class="s">&#34;-&#34;</span> <span class="k">OR</span> SidHistory<span class="o">!=</span><span class="s">&#34;-&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">table</span> _time, host, SubjectUserName, TargetUserName, SamAccountName, SidHistory
+</span></span></code></pre></div>
+<figcaption>Renommages et SID History</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Les renommages de groupes suivent les réorganisations ; ils sont rares et faciles à vérifier.</li>
+<li>Les migrations entre domaines (ADMT) renseignent légitimement <code>SidHistory</code>.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4727/">4727</a> / <a href="/windows/4731/">4731</a> / <a href="/windows/4754/">4754</a> — groupe créé</li>
+<li><a href="/windows/4728/">4728</a> / <a href="/windows/4732/">4732</a> / <a href="/windows/4756/">4756</a> — membre ajouté</li>
+<li><a href="/windows/4765/">4765</a> — SID History ajouté à un compte</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4755" target="_blank" rel="noopener">Microsoft Learn — 4755: A security-enabled universal group was changed</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules-emerging-threats/2024/Exploits/CVE-2024-37085/win_security_exploit_cve_2024_37085_esxi_admins_group.yml" target="_blank" rel="noopener">SigmaHQ — win_security_exploit_cve_2024_37085_esxi_admins_group.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

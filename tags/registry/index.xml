@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Registry on NOTES.6R3G.FR</title>
+		<link>/tags/registry/</link>
+		<description>Recent content in Registry on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/registry/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4657 — A registry value was modified</title>
+				<link>/windows/4657/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4657/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4657 est enregistré quand une valeur de registre auditée est créée, modifiée ou supprimée. Contrairement à &lt;a href=&#34;/windows/4663/&#34;&gt;4663&lt;/a&gt;, il donne l&amp;rsquo;&lt;strong&gt;ancienne et la nouvelle valeur&lt;/strong&gt;, ce qui en fait l&amp;rsquo;événement de référence pour surveiller quelques clés critiques.&lt;/p&gt;&#xA;&lt;p&gt;Il nécessite une SACL d&amp;rsquo;audit en écriture sur les clés concernées, par exemple &lt;code&gt;HKLM\SYSTEM\CurrentControlSet\Control\Lsa&lt;/code&gt;, les exclusions de Microsoft Defender ou la configuration des journaux d&amp;rsquo;événements.&lt;/p&gt;&#xA;&lt;h2 id=&#34;stratégie-daudit&#34;&gt;Stratégie d&amp;rsquo;audit&lt;a class=&#34;pil&#34; href=&#34;#strat%c3%a9gie-daudit&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;div class=&#34;table-wrap&#34;&gt;&#xA;&lt;table&gt;&#xA;&lt;thead&gt;&#xA;&lt;tr&gt;&lt;th&gt;Paramètre&lt;/th&gt;&lt;th&gt;Valeur&lt;/th&gt;&lt;/tr&gt;&#xA;&lt;/thead&gt;&#xA;&lt;tbody&gt;&#xA;&lt;tr&gt;&lt;td&gt;Catégorie&lt;/td&gt;&lt;td&gt;Object Access&lt;/td&gt;&lt;/tr&gt;&#xA;&lt;tr&gt;&lt;td&gt;Sous-catégorie&lt;/td&gt;&lt;td&gt;Audit Registry (&lt;code&gt;{0CCE921E-69AE-11D9-BED3-505054503030}&lt;/code&gt;)&lt;/td&gt;&lt;/tr&gt;&#xA;&lt;tr&gt;&lt;td&gt;Prérequis&lt;/td&gt;&lt;td&gt;SACL d&amp;rsquo;audit (Set Value, Delete) sur les clés surveillées&lt;/td&gt;&lt;/tr&gt;&#xA;&lt;tr&gt;&lt;td&gt;Réglage recommandé&lt;/td&gt;&lt;td&gt;Succès, avec des SACL limitées aux clés critiques&lt;/td&gt;&lt;/tr&gt;&#xA;&lt;tr&gt;&lt;td&gt;Volume&lt;/td&gt;&lt;td&gt;Faible si les SACL sont ciblées&lt;/td&gt;&lt;/tr&gt;&#xA;&lt;/tbody&gt;&#xA;&lt;/table&gt;&#xA;&lt;/div&gt;&#xA;&lt;figure class=&#34;code&#34;&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-powershell&#34; data-lang=&#34;powershell&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;n&#34;&gt;auditpol&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;/&lt;/span&gt;&lt;span class=&#34;nb&#34;&gt;set &lt;/span&gt;&lt;span class=&#34;p&#34;&gt;/&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;subcategory&lt;/span&gt;&lt;span class=&#34;err&#34;&gt;:&lt;/span&gt;&lt;span class=&#34;s2&#34;&gt;&amp;#34;{0CCE921E-69AE-11D9-BED3-505054503030}&amp;#34;&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;/&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;success&lt;/span&gt;&lt;span class=&#34;err&#34;&gt;:&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;enable&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&#xA;&lt;figcaption&gt;Activer l&amp;#39;audit du registre&lt;/figcaption&gt;&#xA;&lt;/figure&gt;&lt;p&gt;Cet événement n&amp;rsquo;est produit que pour les objets dont la &lt;strong&gt;SACL&lt;/strong&gt; (liste de contrôle d&amp;rsquo;accès système) demande l&amp;rsquo;audit de l&amp;rsquo;opération : activer la sous-catégorie ne suffit pas, il faut aussi poser des entrées d&amp;rsquo;audit sur les objets à surveiller, de préférence par stratégie de groupe.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

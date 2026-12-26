@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4688 — A new process has been created | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Création de processus : exécutable, ligne de commande, processus parent et niveau de privilèges.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4688 — A new process has been created</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/process-creation/">#process-creation</a></li>
+  <li><a href="/tags/t1059/">#T1059</a></li>
+  <li><a href="/tags/t1059.001/">#T1059.001</a></li>
+  <li><a href="/tags/t1218/">#T1218</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4688 est enregistré à chaque démarrage de processus. C&rsquo;est la principale source de télémétrie d&rsquo;exécution du journal Security : sans lui, on sait qui s&rsquo;est connecté (<a href="/windows/4624/">4624</a>) mais pas ce qui a été lancé.</p>
+<p>Par défaut, <strong>la ligne de commande n&rsquo;est pas enregistrée</strong> : sans le réglage décrit plus bas, l&rsquo;événement ne contient que le chemin de l&rsquo;exécutable, ce qui en limite fortement l&rsquo;intérêt.</p>
+<p>Si Sysmon est déployé, son événement 1 (Process Create) est plus riche (hachages, ligne de commande du parent) et peut remplacer 4688.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Detailed Tracking</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Process Creation (<code>{0CCE922B-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès, si Sysmon n&rsquo;est pas déployé</td></tr>
+<tr><td>Volume</td><td>Élevé, surtout sur les serveurs applicatifs</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE922B-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des créations de processus</figcaption>
+</figure><aside class="note note-important" role="note">
+<p class="note-label"><strong>Enregistrer la ligne de commande</strong></p>
+<p>Activez aussi la stratégie <em>Configuration ordinateur › Modèles d&rsquo;administration › Système › Audit de création du processus › Inclure la ligne de commande dans les événements de création de processus</em>. Elle correspond à la valeur de registre <code>HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System\Audit\ProcessCreationIncludeCmdLine_Enabled = 1</code>. Attention : les lignes de commande peuvent contenir des mots de passe, qui se retrouvent alors en clair dans le journal.</p>
+</aside><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>NewProcessName</code></td><td>Chemin complet de l&rsquo;exécutable lancé</td></tr>
+<tr><td><code>CommandLine</code></td><td>Ligne de commande complète (si le réglage ci-dessus est actif)</td></tr>
+<tr><td><code>ParentProcessName</code></td><td>Processus parent (Windows 10 / Server 2016 et suivants)</td></tr>
+<tr><td><code>NewProcessId</code>, <code>ProcessId</code></td><td>Identifiants du processus et de son parent, pour reconstituer l&rsquo;arborescence</td></tr>
+<tr><td><code>SubjectUserName</code>, <code>SubjectLogonId</code></td><td>Compte et session du processus créateur</td></tr>
+<tr><td><code>TargetUserName</code>, <code>TargetLogonId</code></td><td>Compte et session du nouveau processus, quand ils diffèrent (<code>runas</code>…)</td></tr>
+<tr><td><code>TokenElevationType</code></td><td>Niveau de jeton (tableau ci-dessous)</td></tr>
+<tr><td><code>MandatoryLabel</code></td><td>Niveau d&rsquo;intégrité : <code>S-1-16-12288</code> élevé, <code>S-1-16-16384</code> système</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>TokenElevationType</th><th>Signification</th></tr>
+</thead>
+<tbody>
+<tr><td><code>%%1936</code></td><td>Jeton complet : UAC désactivé, compte Administrator intégré ou compte de service</td></tr>
+<tr><td><code>%%1937</code></td><td>Jeton élevé : « Exécuter en tant qu&rsquo;administrateur » ou programme qui exige l&rsquo;élévation</td></tr>
+<tr><td><code>%%1938</code></td><td>Jeton limité : processus lancé sans droits d&rsquo;administrateur</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Parents suspects</strong> : un interpréteur (<code>cmd.exe</code>, <code>powershell.exe</code>, <code>wscript.exe</code>, <code>mshta.exe</code>) lancé par Word, Excel, Outlook ou un navigateur indique souvent une pièce jointe ou une macro malveillante.</li>
+<li><strong>Lignes de commande</strong> : PowerShell encodé (<code>-enc</code>, <code>-EncodedCommand</code>), téléchargements (<code>DownloadString</code>, <code>Invoke-WebRequest</code>, <code>certutil -urlcache</code>), désactivation de la sécurité (<code>Set-MpPreference -DisableRealtimeMonitoring</code>), suppression des clichés instantanés (<code>vssadmin delete shadows</code>).</li>
+<li><strong>Reconnaissance</strong> : rafale de <code>whoami</code>, <code>net group &quot;domain admins&quot;</code>, <code>nltest /dclist</code>, <code>ipconfig /all</code> lancés par le même utilisateur.</li>
+<li><strong>Emplacements inhabituels</strong> : exécutables lancés depuis <code>%TEMP%</code>, <code>C:\Users\Public</code>, <code>C:\ProgramData</code> ou la corbeille.</li>
+<li><strong>Élévation</strong> : <code>TokenElevationType = %%1937</code> pour des outils d&rsquo;administration lancés par des comptes qui ne devraient pas les utiliser.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4688</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1059/001/" target="_blank" rel="noopener">T1059.001</a> PowerShell</td><td><code>powershell.exe</code> ou <code>pwsh.exe</code> avec une commande encodée ou un téléchargement</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1059/003/" target="_blank" rel="noopener">T1059.003</a> Windows Command Shell</td><td><code>cmd.exe /c</code> lancé par un service, une tâche ou une application métier</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1218/" target="_blank" rel="noopener">T1218</a> System Binary Proxy Execution</td><td>Binaires Windows signés détournés : <code>rundll32.exe</code>, <code>regsvr32.exe</code>, <code>mshta.exe</code> avec une URL ou un chemin inhabituel</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1087/" target="_blank" rel="noopener">T1087</a> Account Discovery</td><td><code>net user /domain</code>, <code>net group</code>, <code>whoami /all</code></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1490/" target="_blank" rel="noopener">T1490</a> Inhibit System Recovery</td><td><code>vssadmin delete shadows</code>, <code>wbadmin delete catalog</code>, <code>bcdedit /set recoveryenabled no</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Les attaquants privilégient les binaires déjà présents sur le système (<em>living off the land</em>) : la détection repose donc sur les combinaisons parent / enfant / arguments plutôt que sur le nom de l&rsquo;exécutable seul.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4688</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-7</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="nv">$d</span><span class="p">.</span><span class="py">ParentProcessName</span> <span class="o">-match</span> <span class="s1">&#39;\\(winword|excel|powerpnt|outlook)\.exe$&#39;</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">      <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">Parent</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">ParentProcessName</span><span class="p">;</span> <span class="k">Process</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">NewProcessName</span><span class="p">;</span> <span class="n">CommandLine</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">CommandLine</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span></span></span></code></pre></div>
+<figcaption>Processus lancés par une application Office</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> EventID <span class="o">==</span> <span class="m">4688</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> ParentProcessName <span class="k">matches</span> <span class="k">regex</span> <span class="s">@&#34;(?i)\\(winword|excel|powerpnt|outlook|msedge|chrome)\.exe$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> NewProcessName <span class="k">matches</span> <span class="k">regex</span> <span class="s">@&#34;(?i)\\(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32)\.exe$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, SubjectUserName, ParentProcessName, NewProcessName, CommandLine
+</span></span></code></pre></div>
+<figcaption>Interpréteur lancé par une application Office ou un navigateur</figcaption>
+</figure><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> EventID <span class="o">==</span> <span class="m">4688</span> <span class="k">and</span> NewProcessName <span class="k">matches</span> <span class="k">regex</span> <span class="s">@&#34;(?i)\\(powershell|pwsh)\.exe$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> CommandLine <span class="k">matches</span> <span class="k">regex</span> <span class="s">@&#34;(?i)\s-(e|en|enc|enco|encod|encode|encodedcommand)\s&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">or</span> CommandLine <span class="k">has_any</span> (<span class="s">&#34;DownloadString&#34;</span>, <span class="s">&#34;DownloadFile&#34;</span>, <span class="s">&#34;Invoke-WebRequest&#34;</span>, <span class="s">&#34;iwr &#34;</span>, <span class="s">&#34;IEX&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, SubjectUserName, ParentProcessName, CommandLine
+</span></span></code></pre></div>
+<figcaption>PowerShell encodé ou téléchargement</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4688&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.ParentProcessName</span> <span class="k">matches</span> <span class="k">regex</span> <span class="s">&#39;.*\\(WINWORD|EXCEL|POWERPNT|OUTLOOK|MSACCESS)\.EXE&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.NewProcessName</span> <span class="k">matches</span> <span class="k">regex</span> <span class="s">&#39;.*\\(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32)\.exe&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">select</span> timestamp, <span class="na">host.hostname</span>, <span class="na">action.properties.SubjectUserName</span>, <span class="na">action.properties.ParentProcessName</span>, <span class="na">action.properties.NewProcessName</span>, <span class="na">action.properties.CommandLine</span>
+</span></span></code></pre></div>
+<figcaption>Interpréteurs lancés par des applications bureautiques</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Office application spawning a script interpreter</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">e7c21203-cd8d-43db-8624-3c67b8dd7518</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">A Microsoft Office application starts a shell or script interpreter, typical of malicious documents.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4688</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.execution</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.t1059</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">category</span><span class="p">:</span><span class="w"> </span><span class="l">process_creation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">ParentImage|endswith</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;\winword.exe&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;\excel.exe&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;\powerpnt.exe&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;\outlook.exe&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">Image|endswith</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;\cmd.exe&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;\powershell.exe&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;\pwsh.exe&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;\wscript.exe&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;\cscript.exe&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;\mshta.exe&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;\rundll32.exe&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;\regsvr32.exe&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Office add-ins or macros used legitimately in the organisation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>Interpréteur lancé par une application Office</figcaption>
+</figure><p>La catégorie <code>process_creation</code> est générique : selon le convertisseur, elle cible 4688 (champs <code>NewProcessName</code>, <code>ParentProcessName</code>) ou l&rsquo;événement 1 de Sysmon (<code>Image</code>, <code>ParentImage</code>).</p>
+<h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4688</span>
+</span></span><span class="line"><span class="cl">  (NewProcessName<span class="o">=</span><span class="s">&#34;*\\whoami.exe&#34;</span> <span class="k">OR</span> NewProcessName<span class="o">=</span><span class="s">&#34;*\\net.exe&#34;</span> <span class="k">OR</span> NewProcessName<span class="o">=</span><span class="s">&#34;*\\net1.exe&#34;</span>
+</span></span><span class="line"><span class="cl">   <span class="k">OR</span> NewProcessName<span class="o">=</span><span class="s">&#34;*\\nltest.exe&#34;</span> <span class="k">OR</span> NewProcessName<span class="o">=</span><span class="s">&#34;*\\ipconfig.exe&#34;</span> <span class="k">OR</span> NewProcessName<span class="o">=</span><span class="s">&#34;*\\systeminfo.exe&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">bin</span> _time <span class="k">span</span><span class="o">=</span><span class="m">10m</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> <span class="nf">dc</span>(NewProcessName) <span class="k">as</span> outils <span class="nf">values</span>(CommandLine) <span class="k">as</span> commandes <span class="k">by</span> _time, Computer, SubjectUserName
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> outils <span class="o">&gt;=</span> <span class="m">3</span>
+</span></span></code></pre></div>
+<figcaption>Commandes de reconnaissance lancées en rafale par un même compte</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Volume très élevé : filtrez à la collecte les processus système récurrents (<code>svchost.exe</code>, <code>conhost.exe</code>, agents de supervision) si le SIEM est facturé au volume.</li>
+<li>Scripts de connexion, outils de déploiement (SCCM, Intune, Endpoint Central) et outils d&rsquo;inventaire lancent beaucoup de <code>cmd.exe</code> et de <code>powershell.exe</code> légitimes : identifiez leurs parents et leurs comptes.</li>
+<li>Les administrateurs utilisent réellement <code>whoami</code>, <code>net</code> et <code>nltest</code> : le contexte (compte, machine, heure, enchaînement) fait la différence.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4624/">4624</a> — ouverture de la session qui a lancé le processus (<code>SubjectLogonId</code>)</li>
+<li>4689 — fin de processus</li>
+<li>4696 — jeton primaire attribué à un processus</li>
+<li>Sysmon 1 — création de processus, avec hachages</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4688" target="_blank" rel="noopener">Microsoft Learn — 4688(S): A new process has been created</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/identity/ad-ds/manage/component-updates/command-line-process-auditing" target="_blank" rel="noopener">Microsoft Learn — Command line process auditing</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

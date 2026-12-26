@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4634 — An account was logged off | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Fin d&#39;une session : borne la durée d&#39;une session ouverte par un 4624 ; utile surtout en investigation.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4634 — An account was logged off</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logoff/">#logoff</a></li>
+  <li><a href="/tags/forensics/">#forensics</a></li>
+  <li><a href="/tags/t1078/">#T1078</a></li>
+  <li><a href="/tags/t1021/">#T1021</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4634 est enregistré quand une session <strong>n&rsquo;existe plus</strong>, sur la même machine que le <a href="/windows/4624/">4624</a> qui l&rsquo;a ouverte. Les deux événements partagent l&rsquo;identifiant de session (<code>TargetLogonId</code>) et le type de connexion (<code>LogonType</code>) : c&rsquo;est ce qui permet de calculer la durée d&rsquo;une session.</p>
+<p>Pour les sessions interactives (types 2, 10, 11), la fermeture demandée par l&rsquo;utilisateur produit d&rsquo;abord <a href="/windows/4647/">4647</a> ; 4634 peut suivre, arriver bien plus tard ou manquer. Pour les connexions réseau (type 3), 4634 arrive souvent quelques secondes après le 4624. L&rsquo;événement n&rsquo;est pas fiable à 100 % : un arrêt brutal de la machine n&rsquo;en produit pas.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Logon/Logoff</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Logoff (<code>{0CCE9216-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès, sur toutes les machines</td></tr>
+<tr><td>Volume</td><td>Élevé, du même ordre que 4624</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9216-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des fermetures de session</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>TargetUserSid</code>, <code>TargetUserName</code>, <code>TargetDomainName</code></td><td>Compte dont la session se termine</td></tr>
+<tr><td><code>TargetLogonId</code></td><td>Identifiant de session, identique à celui du 4624</td></tr>
+<tr><td><code>LogonType</code></td><td>Type de la session fermée</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Durée des sessions</strong> : joindre 4624 et 4634 sur <code>TargetLogonId</code> donne la fenêtre pendant laquelle un compte était présent : indispensable pour rattacher une action (processus <a href="/windows/4688/">4688</a>, accès à un fichier) à une session.</li>
+<li><strong>Sessions réseau très courtes et répétées</strong> : un même compte qui ouvre et ferme des sessions de type 3 sur de nombreux serveurs en quelques secondes évoque une énumération (partages, sessions, groupes locaux) ou un outil d&rsquo;exécution à distance.</li>
+<li><strong>Sessions sans fin</strong> : une session RDP jamais fermée sur un serveur laisse des identifiants en mémoire (LSASS).</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4634</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1078/" target="_blank" rel="noopener">T1078</a> Valid Accounts</td><td>Borne de fin de la session ouverte avec un compte volé</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1021/" target="_blank" rel="noopener">T1021</a> Remote Services</td><td>Sessions de type 3 brèves et en série sur plusieurs machines</td></tr>
+</tbody>
+</table>
+</div>
+<p>4634 ne détecte rien à lui seul ; il sert à délimiter l&rsquo;activité d&rsquo;un attaquant dans le temps. Un attaquant qui coupe la machine ou tue le processus de session évite le 4634, ce qui laisse une session « ouverte » dans la chronologie.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nv">$user</span> <span class="p">=</span> <span class="s1">&#39;jdupont&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">$events</span> <span class="p">=</span> <span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4624</span><span class="p">,</span> <span class="mf">4634</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-1</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Id</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Id</span><span class="p">;</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">User</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">TargetUserName</span><span class="p">;</span> <span class="n">LogonId</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">TargetLogonId</span><span class="p">;</span> <span class="nb">Type </span><span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">LogonType</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">User</span> <span class="o">-eq</span> <span class="nv">$user</span>
+</span></span><span class="line"><span class="cl"><span class="nv">$events</span> <span class="p">|</span> <span class="nb">Group-Object</span> <span class="n">LogonId</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nv">$on</span>  <span class="p">=</span> <span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="nb">Group </span><span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Id</span> <span class="o">-eq</span> <span class="mf">4624</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="mf">1</span><span class="p">).</span><span class="py">Time</span>
+</span></span><span class="line"><span class="cl">  <span class="nv">$off</span> <span class="p">=</span> <span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="nb">Group </span><span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Id</span> <span class="o">-eq</span> <span class="mf">4634</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="mf">1</span><span class="p">).</span><span class="py">Time</span>
+</span></span><span class="line"><span class="cl">  <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">LogonId</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">;</span> <span class="nb">Type </span><span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Group</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="n">Type</span><span class="p">;</span> <span class="n">Debut</span> <span class="p">=</span> <span class="nv">$on</span><span class="p">;</span> <span class="n">Fin</span> <span class="p">=</span> <span class="nv">$off</span><span class="p">;</span> <span class="n">Duree</span> <span class="p">=</span> <span class="k">if</span> <span class="p">(</span><span class="nv">$on</span> <span class="o">-and</span> <span class="nv">$off</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$off</span> <span class="p">-</span> <span class="nv">$on</span> <span class="p">}</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Debut</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span></span></span></code></pre></div>
+<figcaption>Durée des sessions d&#39;un compte</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">let</span> ouvertures <span class="o">=</span> SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4624</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> Debut <span class="o">=</span> TimeGenerated, Computer, TargetUserName, TargetLogonId, LogonType, IpAddress;
+</span></span><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4634</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> Fin <span class="o">=</span> TimeGenerated, Computer, TargetLogonId
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">join</span> <span class="k">kind</span><span class="o">=</span><span class="k">rightouter</span> ouvertures <span class="k">on</span> Computer, TargetLogonId
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Duree <span class="o">=</span> Fin - Debut
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> Debut, Fin, Duree, Computer <span class="o">=</span> Computer1, TargetUserName, LogonType, IpAddress
+</span></span></code></pre></div>
+<figcaption>Sessions avec début, fin et durée</figcaption>
+</figure><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="k">in</span> (<span class="m">4624</span>, <span class="m">4634</span>) <span class="k">and</span> LogonType <span class="o">==</span> <span class="m">3</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TargetUserName <span class="o">!</span><span class="k">endswith</span> <span class="s">&#34;$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Debut <span class="o">=</span> <span class="nf">minif</span>(TimeGenerated, EventID <span class="o">==</span> <span class="m">4624</span>), Fin <span class="o">=</span> <span class="nf">maxif</span>(TimeGenerated, EventID <span class="o">==</span> <span class="m">4634</span>)
+</span></span><span class="line"><span class="cl">    <span class="k">by</span> Computer, TargetUserName, TargetLogonId
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="nf">isnotempty</span>(Fin) <span class="k">and</span> Fin - Debut <span class="o">&lt;</span> <span class="m">5s</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Machines <span class="o">=</span> <span class="nf">dcount</span>(Computer), Exemples <span class="o">=</span> <span class="nf">make_set</span>(Computer, <span class="m">10</span>)
+</span></span><span class="line"><span class="cl">    <span class="k">by</span> TargetUserName, <span class="nf">bin</span>(Debut, <span class="m">10m</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Machines <span class="o">&gt;=</span> <span class="m">10</span>
+</span></span></code></pre></div>
+<figcaption>Sessions réseau éclair sur de nombreuses machines</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4634&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.LogonType</span> <span class="o">==</span> <span class="m">3</span> <span class="k">and</span> <span class="k">not</span> <span class="na">action.properties.TargetUserName</span> <span class="k">endswith</span> <span class="s">&#39;$&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Machines <span class="o">=</span> <span class="nf">count_distinct</span>(<span class="na">host.hostname</span>), Exemples <span class="o">=</span> <span class="nf">make_set</span>(<span class="na">host.hostname</span>) <span class="k">by</span> <span class="na">action.properties.TargetUserName</span>, <span class="nf">bin</span>(timestamp, <span class="m">10m</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Machines <span class="o">&gt;=</span> <span class="m">10</span>
+</span></span></code></pre></div>
+<figcaption>Sessions réseau éclair sur de nombreuses machines</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>La règle SigmaHQ <em>User Logoff Event</em> (<code>0badd08f-c6a3-4630-90d3-6875cca440be</code>, niveau <code>informational</code>) couvre 4634 et 4647. Elle sert à alimenter une chronologie, pas à alerter. Corrélation utile : sessions réseau d&rsquo;un même compte sur de nombreuses machines en peu de temps.</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Network logoff for a user account</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">acdf3fa9-cb38-426e-b867-5a451557f717</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">Network logon session of a user account terminated.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4634</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.lateral-movement</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.t1021</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4634</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">LogonType</span><span class="p">:</span><span class="w"> </span><span class="m">3</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_main_computer</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">TargetUserName|endswith</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;$&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection and not filter_main_computer</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">File servers, management and inventory tools</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">informational</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nn">---</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Network sessions of one account on many hosts</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">dbe82582-98a7-48fc-9ace-108090855278</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">correlation</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">value_count</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">rules</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">acdf3fa9-cb38-426e-b867-5a451557f717</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">group-by</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">TargetUserName</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">timespan</span><span class="p">:</span><span class="w"> </span><span class="l">10m</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">gte</span><span class="p">:</span><span class="w"> </span><span class="m">10</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">field</span><span class="p">:</span><span class="w"> </span><span class="l">Computer</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">medium</span></span></span></code></pre></div>
+<figcaption>Fermetures de sessions réseau sur de nombreuses machines</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> (EventCode<span class="o">=</span><span class="m">4624</span> <span class="k">OR</span> EventCode<span class="o">=</span><span class="m">4634</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">transaction</span> host TargetLogonId <span class="k">startswith</span><span class="o">=</span><span class="s">&#34;EventCode=4624&#34;</span> <span class="k">endswith</span><span class="o">=</span><span class="s">&#34;EventCode=4634&#34;</span> <span class="k">maxspan</span><span class="o">=</span><span class="m">24h</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">table</span> _time, host, TargetUserName, LogonType, IpAddress, duration
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">sort</span> - duration
+</span></span></code></pre></div>
+<figcaption>Durée des sessions par compte</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Le volume est élevé : beaucoup d&rsquo;organisations ne collectent 4634 que sur les serveurs sensibles, ou seulement pour les types 2, 10 et 11.</li>
+<li>Les comptes machine et les sessions réseau des outils d&rsquo;inventaire et de supervision forment l&rsquo;essentiel du flux.</li>
+<li>L&rsquo;absence de 4634 ne prouve pas qu&rsquo;une session est encore ouverte (arrêt brutal, perte de journaux).</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4624/">4624</a> — ouverture de la session (même <code>TargetLogonId</code>)</li>
+<li><a href="/windows/4647/">4647</a> — fermeture demandée par l&rsquo;utilisateur</li>
+<li><a href="/windows/4800/">4800</a> — verrouillage de la session</li>
+<li><a href="/windows/4778/">4778</a> / <a href="/windows/4779/">4779</a> — reconnexion et déconnexion d&rsquo;une session RDP</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4634" target="_blank" rel="noopener">Microsoft Learn — 4634(S): An account was logged off</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_user_logoff.yml" target="_blank" rel="noopener">SigmaHQ — win_security_user_logoff.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

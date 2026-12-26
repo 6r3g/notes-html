@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1078 on NOTES.6R3G.FR</title>
+		<link>/tags/t1078/</link>
+		<description>Recent content in T1078 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1078/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4624 — An account was successfully logged on</title>
+				<link>/windows/4624/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4624/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Windows enregistre 4624 chaque fois qu&amp;rsquo;une session est ouverte sur la machine : connexion au clavier, accès à un partage réseau, session RDP, démarrage d&amp;rsquo;un service ou d&amp;rsquo;une tâche planifiée. L&amp;rsquo;événement est écrit &lt;strong&gt;sur la machine à laquelle on se connecte&lt;/strong&gt;, pas sur celle d&amp;rsquo;où part la connexion (voir &lt;a href=&#34;/windows/4648/&#34;&gt;4648&lt;/a&gt; pour ce côté-là).&lt;/p&gt;&#xA;&lt;p&gt;C&amp;rsquo;est l&amp;rsquo;événement de base de toute enquête : il relie un compte, une adresse source, un type de connexion et un identifiant de session (&lt;code&gt;TargetLogonId&lt;/code&gt;) que l&amp;rsquo;on retrouve ensuite dans les autres événements de la session, par exemple &lt;a href=&#34;/windows/4688/&#34;&gt;4688&lt;/a&gt; pour les processus lancés.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4634 — An account was logged off</title>
+				<link>/windows/4634/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4634/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4634 est enregistré quand une session &lt;strong&gt;n&amp;rsquo;existe plus&lt;/strong&gt;, sur la même machine que le &lt;a href=&#34;/windows/4624/&#34;&gt;4624&lt;/a&gt; qui l&amp;rsquo;a ouverte. Les deux événements partagent l&amp;rsquo;identifiant de session (&lt;code&gt;TargetLogonId&lt;/code&gt;) et le type de connexion (&lt;code&gt;LogonType&lt;/code&gt;) : c&amp;rsquo;est ce qui permet de calculer la durée d&amp;rsquo;une session.&lt;/p&gt;&#xA;&lt;p&gt;Pour les sessions interactives (types 2, 10, 11), la fermeture demandée par l&amp;rsquo;utilisateur produit d&amp;rsquo;abord &lt;a href=&#34;/windows/4647/&#34;&gt;4647&lt;/a&gt; ; 4634 peut suivre, arriver bien plus tard ou manquer. Pour les connexions réseau (type 3), 4634 arrive souvent quelques secondes après le 4624. L&amp;rsquo;événement n&amp;rsquo;est pas fiable à 100 % : un arrêt brutal de la machine n&amp;rsquo;en produit pas.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4647 — User initiated logoff</title>
+				<link>/windows/4647/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4647/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4647 est enregistré quand &lt;strong&gt;l&amp;rsquo;utilisateur lui-même&lt;/strong&gt; lance la fermeture de sa session : « Se déconnecter » dans le menu Démarrer, commande &lt;code&gt;logoff&lt;/code&gt;, &lt;code&gt;shutdown /l&lt;/code&gt;, ou arrêt de la machine depuis la session. Il ne concerne que les sessions interactives (types 2, 10, 11 dans le &lt;a href=&#34;/windows/4624/&#34;&gt;4624&lt;/a&gt;).&lt;/p&gt;&#xA;&lt;p&gt;La différence avec &lt;a href=&#34;/windows/4634/&#34;&gt;4634&lt;/a&gt; : 4647 marque le &lt;strong&gt;début&lt;/strong&gt; de la procédure de fermeture à l&amp;rsquo;initiative de l&amp;rsquo;utilisateur, 4634 constate que la session n&amp;rsquo;existe plus. Pour une session interactive, 4647 est souvent la seule trace fiable de fin de session.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4648 — A logon was attempted using explicit credentials</title>
+				<link>/windows/4648/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4648/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4648 est enregistré quand un processus ouvre une session en &lt;strong&gt;fournissant lui-même&lt;/strong&gt; le nom et le mot de passe d&amp;rsquo;un compte, au lieu d&amp;rsquo;utiliser le jeton de la session courante. Cas typiques : &lt;code&gt;runas&lt;/code&gt;, une tâche planifiée configurée avec un compte, &lt;code&gt;net use \\serveur /user:…&lt;/code&gt;, &lt;code&gt;runas /netonly&lt;/code&gt;, PsExec ou &lt;code&gt;Enter-PSSession -Credential&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Contrairement à &lt;a href=&#34;/windows/4624/&#34;&gt;4624&lt;/a&gt;, l&amp;rsquo;événement est écrit &lt;strong&gt;côté client&lt;/strong&gt;, sur la machine d&amp;rsquo;où part la connexion. C&amp;rsquo;est la seule trace locale qui relie un compte source (&lt;code&gt;Subject&lt;/code&gt;), un compte cible et le serveur visé : il est précieux pour reconstituer un mouvement latéral à partir de la machine compromise.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4672 — Special privileges assigned to new logon</title>
+				<link>/windows/4672/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4672/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4672 suit immédiatement un &lt;a href=&#34;/windows/4624/&#34;&gt;4624&lt;/a&gt; quand la nouvelle session reçoit au moins un privilège sensible : &lt;code&gt;SeDebugPrivilege&lt;/code&gt;, &lt;code&gt;SeTcbPrivilege&lt;/code&gt;, &lt;code&gt;SeBackupPrivilege&lt;/code&gt;, &lt;code&gt;SeRestorePrivilege&lt;/code&gt;, &lt;code&gt;SeTakeOwnershipPrivilege&lt;/code&gt;, &lt;code&gt;SeLoadDriverPrivilege&lt;/code&gt;, &lt;code&gt;SeImpersonatePrivilege&lt;/code&gt;, &lt;code&gt;SeSecurityPrivilege&lt;/code&gt;, etc. En pratique, il marque &lt;strong&gt;toute ouverture de session d&amp;rsquo;un administrateur&lt;/strong&gt; et toutes celles des comptes système.&lt;/p&gt;&#xA;&lt;p&gt;Les deux événements partagent le même identifiant de session (&lt;code&gt;SubjectLogonId&lt;/code&gt; ici, &lt;code&gt;TargetLogonId&lt;/code&gt; dans 4624) : c&amp;rsquo;est la clé pour savoir d&amp;rsquo;où vient la session à privilèges.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4722 — A user account was enabled</title>
+				<link>/windows/4722/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4722/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;em&gt;Aucune règle SigmaHQ n&amp;rsquo;utilise cet événement ; la règle Sigma de cette note est propre à ce site.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;4722 est enregistré quand un compte utilisateur est activé. Il suit toujours la création d&amp;rsquo;un compte (&lt;a href=&#34;/windows/4720/&#34;&gt;4720&lt;/a&gt;), puisqu&amp;rsquo;un compte est créé désactivé puis activé : ces occurrences-là sont normales.&lt;/p&gt;&#xA;&lt;p&gt;Le cas intéressant est la &lt;strong&gt;réactivation&lt;/strong&gt; d&amp;rsquo;un compte existant : compte d&amp;rsquo;un ancien collaborateur, compte de service retiré, compte Invité (&lt;code&gt;-501&lt;/code&gt;) ou &lt;code&gt;DefaultAccount&lt;/code&gt; (&lt;code&gt;-503&lt;/code&gt;). Un compte dormant réactivé donne à un attaquant un accès qui passe inaperçu, sans création de compte.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

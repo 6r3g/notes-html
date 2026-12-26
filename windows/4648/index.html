@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4648 — A logon was attempted using explicit credentials | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Ouverture de session avec des identifiants saisis explicitement (runas, tâche planifiée, connexion réseau sous un autre compte).">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4648 — A logon was attempted using explicit credentials</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/lateral-movement/">#lateral-movement</a></li>
+  <li><a href="/tags/t1078/">#T1078</a></li>
+  <li><a href="/tags/t1021/">#T1021</a></li>
+  <li><a href="/tags/t1134.003/">#T1134.003</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4648 est enregistré quand un processus ouvre une session en <strong>fournissant lui-même</strong> le nom et le mot de passe d&rsquo;un compte, au lieu d&rsquo;utiliser le jeton de la session courante. Cas typiques : <code>runas</code>, une tâche planifiée configurée avec un compte, <code>net use \\serveur /user:…</code>, <code>runas /netonly</code>, PsExec ou <code>Enter-PSSession -Credential</code>.</p>
+<p>Contrairement à <a href="/windows/4624/">4624</a>, l&rsquo;événement est écrit <strong>côté client</strong>, sur la machine d&rsquo;où part la connexion. C&rsquo;est la seule trace locale qui relie un compte source (<code>Subject</code>), un compte cible et le serveur visé : il est précieux pour reconstituer un mouvement latéral à partir de la machine compromise.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Logon/Logoff</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Logon (<code>{0CCE9215-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès et échec, sur toutes les machines</td></tr>
+<tr><td>Volume</td><td>Moyen ; élevé sur les serveurs qui exécutent des tâches sous des comptes de service</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9215-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des ouvertures de session</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SubjectUserName</code>, <code>SubjectDomainName</code>, <code>SubjectLogonId</code></td><td>Compte et session <strong>à l&rsquo;origine</strong> de la demande</td></tr>
+<tr><td><code>TargetUserName</code>, <code>TargetDomainName</code></td><td>Compte dont les identifiants ont été utilisés</td></tr>
+<tr><td><code>TargetServerName</code>, <code>TargetInfo</code></td><td>Serveur visé (<code>localhost</code> pour une élévation locale) et SPN demandé</td></tr>
+<tr><td><code>ProcessName</code>, <code>ProcessId</code></td><td>Processus qui a fourni les identifiants</td></tr>
+<tr><td><code>IpAddress</code>, <code>IpPort</code></td><td>Adresse du serveur visé, quand elle est connue</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Mouvement latéral</strong> : <code>cmd.exe</code>, <code>powershell.exe</code>, <code>wmic.exe</code>, <code>winrs.exe</code> ou <code>net.exe</code> qui fournissent des identifiants pour un serveur distant, depuis le poste d&rsquo;un utilisateur.</li>
+<li><strong>Changement de compte</strong> : <code>SubjectUserName</code> différent de <code>TargetUserName</code>, surtout quand le compte cible est administrateur et le compte source un utilisateur standard.</li>
+<li><strong>Processus inhabituel</strong> : identifiants fournis par un exécutable hors de <code>C:\Windows</code> et <code>C:\Program Files</code> (outil déposé, script).</li>
+<li><strong>Pulvérisation depuis un poste</strong> : un même compte source qui essaie des dizaines de comptes cibles en peu de temps.</li>
+<li><strong>Corrélation</strong> : 4648 sur le client, puis <a href="/windows/4624/">4624</a> de type 3 ou 10 sur <code>TargetServerName</code> pour le même <code>TargetUserName</code>.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4648</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1078/" target="_blank" rel="noopener">T1078</a> Valid Accounts</td><td>Compte cible volé, utilisé depuis une autre session</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1021/" target="_blank" rel="noopener">T1021</a> Remote Services</td><td><code>TargetServerName</code> distant, processus <code>winrs.exe</code>, <code>wmic.exe</code>, PsExec</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1134/003/" target="_blank" rel="noopener">T1134.003</a> Make and Impersonate Token</td><td><code>LogonUser</code> appelé par un outil offensif (<code>make_token</code> de Cobalt Strike, <code>runas /netonly</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Avec <code>runas /netonly</code> ou <code>make_token</code>, les identifiants ne servent qu&rsquo;aux accès réseau : la session locale reste celle de l&rsquo;utilisateur, mais 4648 trahit le compte réellement utilisé. Les outils qui passent par un hachage (<em>pass-the-hash</em>) ou un ticket ne produisent en général pas de 4648.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4648</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-1</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span>
+</span></span><span class="line"><span class="cl">      <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">Source</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">SubjectUserName</span><span class="p">;</span> <span class="n">Target</span> <span class="p">=</span> <span class="s2">&#34;</span><span class="p">$(</span><span class="nv">$d</span><span class="p">.</span><span class="n">TargetDomainName</span><span class="p">)</span><span class="s2">\</span><span class="p">$(</span><span class="nv">$d</span><span class="p">.</span><span class="n">TargetUserName</span><span class="p">)</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">      <span class="n">Server</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">TargetServerName</span><span class="p">;</span> <span class="k">Process</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">ProcessName</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="py">Server</span> <span class="o">-ne</span> <span class="s1">&#39;localhost&#39;</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="py">Source</span> <span class="o">-notlike</span> <span class="s1">&#39;*$&#39;</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Sort-Object</span> <span class="n">Time</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span></span></span></code></pre></div>
+<figcaption>Identifiants explicites vers des serveurs distants</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> EventID <span class="o">==</span> <span class="m">4648</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> ProcessName <span class="k">matches</span> <span class="k">regex</span> <span class="s">@&#34;(?i)\\(cmd|powershell|pwsh|winrs|wmic|net1?|reg)\.exe$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TargetServerName <span class="o">!=</span> <span class="s">&#34;localhost&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="nf">not</span>(SubjectUserName <span class="k">endswith</span> <span class="s">&#34;$&#34;</span> <span class="k">and</span> TargetUserName <span class="k">endswith</span> <span class="s">&#34;$&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, SubjectUserName, TargetUserName, TargetDomainName,
+</span></span><span class="line"><span class="cl">    TargetServerName, ProcessName
+</span></span></code></pre></div>
+<figcaption>Interpréteurs qui fournissent des identifiants pour un serveur distant</figcaption>
+</figure><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4648</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> SubjectUserName <span class="o">!</span><span class="k">endswith</span> <span class="s">&#34;$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Cibles <span class="o">=</span> <span class="nf">dcount</span>(TargetUserName), Exemples <span class="o">=</span> <span class="nf">make_set</span>(TargetUserName, <span class="m">10</span>)
+</span></span><span class="line"><span class="cl">    <span class="k">by</span> Computer, SubjectUserName, <span class="nf">bin</span>(TimeGenerated, <span class="m">1h</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Cibles <span class="o">&gt;=</span> <span class="m">10</span>
+</span></span></code></pre></div>
+<figcaption>Un compte source qui essaie beaucoup de comptes cibles</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4648&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.ProcessName</span> <span class="k">matches</span> <span class="k">regex</span> <span class="s">&#39;.*\\(cmd|powershell|pwsh|winrs|wmic|net|net1|reg)\.exe&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.TargetServerName</span> <span class="o">!=</span> <span class="s">&#39;localhost&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">not</span> <span class="na">action.properties.SubjectUserName</span> <span class="k">endswith</span> <span class="s">&#39;$&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">select</span> timestamp, <span class="na">host.hostname</span>, <span class="na">action.properties.SubjectUserName</span>, <span class="na">action.properties.TargetUserName</span>, <span class="na">action.properties.TargetServerName</span>, <span class="na">action.properties.ProcessName</span>
+</span></span></code></pre></div>
+<figcaption>Interpréteurs qui fournissent des identifiants pour un serveur distant</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>SigmaHQ propose deux règles : <em>Suspicious Remote Logon with Explicit Credentials</em> (<code>941e5c45-cda7-4864-8cea-bbb7458d194a</code>), qui cible les interpréteurs, et <em>Potentially Suspicious Explicit Credential Local Logon</em> (<code>e3c6d245-7b8f-4e2a-c17f-a9d0e5b38f62</code>), pour les élévations locales depuis un emplacement inhabituel. Variante qui se concentre sur les exécutables hors des répertoires système :</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Explicit credentials used by a process outside system directories</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">c67fbd05-ffea-4e20-9eb6-d366b40f7a88</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">A process located outside Windows and Program Files supplies explicit credentials for a remote server.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4648</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.lateral-movement</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.t1021</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.defense-evasion</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.t1134.003</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4648</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_main_localhost</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">TargetServerName</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;localhost&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_main_computer</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">SubjectUserName|endswith</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;$&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_main_paths</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">ProcessName|startswith</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;C:\Windows\&#39;
+</span></span></span><span class="line"><span class="cl"><span class="s1">      - &#39;</span><span class="l">C:\Program Files\&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;C:\Program Files (x86)\&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection and not 1 of filter_main_*</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Portable administration tools</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Line-of-business applications installed in custom paths</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">medium</span></span></span></code></pre></div>
+<figcaption>Identifiants explicites fournis par un exécutable hors des répertoires système</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4648</span> TargetServerName<span class="o">!=</span><span class="s">&#34;localhost&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">NOT</span> <span class="nf">match</span>(SubjectUserName, <span class="s">&#34;\$$&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> count <span class="nf">min</span>(_time) <span class="k">as</span> premier <span class="nf">max</span>(_time) <span class="k">as</span> dernier <span class="nf">values</span>(TargetServerName) <span class="k">as</span> serveurs
+</span></span><span class="line"><span class="cl">    <span class="k">by</span> host, SubjectUserName, TargetUserName, ProcessName
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">convert</span> <span class="nf">ctime</span>(premier) <span class="nf">ctime</span>(dernier)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">sort</span> - count
+</span></span></code></pre></div>
+<figcaption>Identifiants explicites vers des serveurs distants</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Les tâches planifiées et les services configurés avec un compte produisent des 4648 réguliers, souvent avec <code>ProcessName = C:\Windows\System32\svchost.exe</code> : à mettre en liste blanche.</li>
+<li>Les comptes machine (<code>SubjectUserName</code> en <code>$</code>) génèrent de nombreux 4648 légitimes, notamment sur les contrôleurs de domaine.</li>
+<li>La connexion à un Wi-Fi d&rsquo;entreprise ou à un VPN qui demande des identifiants peut en produire, ainsi que les lecteurs réseau mappés avec un autre compte.</li>
+<li>Les administrateurs qui utilisent <code>runas</code> ou un compte d&rsquo;administration séparé : c&rsquo;est attendu, mais le compte source et le poste doivent correspondre à vos postes d&rsquo;administration.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4624/">4624</a> — ouverture de session réussie sur le serveur visé</li>
+<li><a href="/windows/4625/">4625</a> — échec d&rsquo;ouverture de session</li>
+<li><a href="/windows/4672/">4672</a> — privilèges spéciaux attribués à la nouvelle session</li>
+<li><a href="/windows/4688/">4688</a> — processus lancé avec les identifiants fournis</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4648" target="_blank" rel="noopener">Microsoft Learn — 4648(S): A logon was attempted using explicit credentials</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_logon_explicit_credentials.yml" target="_blank" rel="noopener">SigmaHQ — win_security_susp_logon_explicit_credentials.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

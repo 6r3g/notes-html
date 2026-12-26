@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4964 — Special groups have been assigned to a new logon | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Ouverture de session d&#39;un membre d&#39;un groupe déclaré « spécial » dans le registre (Domain Admins, comptes de service…).">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4964 — Special groups have been assigned to a new logon</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/privileged-access/">#privileged-access</a></li>
+  <li><a href="/tags/special-groups/">#special-groups</a></li>
+  <li><a href="/tags/t1078.002/">#T1078.002</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4964 n&rsquo;apparaît que si la fonction <strong>Special Groups</strong> est configurée : l&rsquo;administrateur déclare dans le registre une liste de SID de groupes sensibles, et chaque ouverture de session d&rsquo;un membre de l&rsquo;un de ces groupes produit un 4964 sur la machine concernée.</p>
+<p>C&rsquo;est un moyen simple et peu bruyant de suivre l&rsquo;utilisation des comptes les plus sensibles (Domain Admins, Enterprise Admins, groupes d&rsquo;administration du niveau 0, comptes de service critiques), sans dépendre de la liste des privilèges comme <a href="/windows/4672/">4672</a>.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Logon/Logoff</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Special Logon (<code>{0CCE921B-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès, sur toutes les machines</td></tr>
+<tr><td>Prérequis</td><td>Valeur <code>SpecialGroups</code> sous <code>HKLM\SYSTEM\CurrentControlSet\Control\Lsa\Audit</code></td></tr>
+<tr><td>Volume</td><td>Faible, proportionnel aux connexions des comptes surveillés</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE921B-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c"># SID séparés par des points-virgules (ici Domain Admins et Enterprise Admins)</span>
+</span></span><span class="line"><span class="cl"><span class="nv">$domain</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-ADDomain</span><span class="p">).</span><span class="py">DomainSID</span><span class="p">.</span><span class="py">Value</span>
+</span></span><span class="line"><span class="cl"><span class="nv">$root</span>   <span class="p">=</span> <span class="p">(</span><span class="nb">Get-ADDomain</span> <span class="p">(</span><span class="nb">Get-ADForest</span><span class="p">).</span><span class="n">RootDomain</span><span class="p">).</span><span class="py">DomainSID</span><span class="p">.</span><span class="py">Value</span>
+</span></span><span class="line"><span class="cl"><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="s1">&#39;HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\Audit&#39;</span> <span class="n">-Force</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+</span></span><span class="line"><span class="cl"><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s1">&#39;HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\Audit&#39;</span> <span class="n">-Name</span> <span class="n">SpecialGroups</span> <span class="p">`</span>
+</span></span><span class="line"><span class="cl">  <span class="n">-Type</span> <span class="n">String</span> <span class="n">-Value</span> <span class="s2">&#34;</span><span class="nv">$domain</span><span class="s2">-512;</span><span class="nv">$root</span><span class="s2">-519&#34;</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit et déclarer les groupes spéciaux</figcaption>
+</figure><p>Sur un parc, déployez la valeur par les préférences de stratégie de groupe (Registre) plutôt que par script.</p>
+<h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>TargetUserName</code>, <code>TargetDomainName</code>, <code>TargetUserSid</code></td><td>Compte qui s&rsquo;est connecté</td></tr>
+<tr><td><code>TargetLogonId</code></td><td>Session, à rapprocher de 4624</td></tr>
+<tr><td><code>SidList</code></td><td>SID des groupes spéciaux présents dans le jeton</td></tr>
+<tr><td><code>SubjectUserName</code></td><td>Compte qui a demandé l&rsquo;ouverture de session (souvent le compte machine)</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Toute occurrence est intéressante</strong> : la liste ne contient par construction que des groupes critiques. Chaque 4964 doit correspondre à une machine d&rsquo;administration attendue.</li>
+<li><strong>Hors des postes d&rsquo;administration</strong> : un membre de Domain Admins qui se connecte sur un poste de travail ou un serveur applicatif expose ses identifiants au vol.</li>
+<li><strong>Comptes de service</strong> : un compte de service critique qui ouvre une session interactive (type 2 ou 10 dans le 4624 associé).</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4964</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1078/002/" target="_blank" rel="noopener">T1078.002</a> Domain Accounts</td><td>Compte du groupe surveillé utilisé sur une machine inhabituelle</td></tr>
+</tbody>
+</table>
+</div>
+<p>Un attaquant ne voit pas facilement si la fonction est active : la valeur de registre est lisible par les administrateurs locaux, mais rarement vérifiée. Elle complète bien les comptes pièges (<em>honeytokens</em>) membres d&rsquo;un groupe spécial.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4964</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-7</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">User</span> <span class="p">=</span> <span class="s2">&#34;</span><span class="p">$(</span><span class="nv">$d</span><span class="p">.</span><span class="n">TargetDomainName</span><span class="p">)</span><span class="s2">\</span><span class="p">$(</span><span class="nv">$d</span><span class="p">.</span><span class="n">TargetUserName</span><span class="p">)</span><span class="s2">&#34;</span><span class="p">;</span> <span class="n">Groups</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">SidList</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span> <span class="n">-Wrap</span></span></span></code></pre></div>
+<figcaption>Connexions des membres de groupes spéciaux</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><p><code>SidList</code> n&rsquo;est pas une colonne de <code>SecurityEvent</code> : on l&rsquo;extrait de <code>EventData</code>.</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">let</span> postesAdmin <span class="o">=</span> <span class="nf">dynamic</span>([<span class="s">&#34;PAW01&#34;</span>, <span class="s">&#34;PAW02&#34;</span>]);   <span class="c1">// à adapter</span>
+</span></span><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4964</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> SidList <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;SidList&#34;&gt;([^&lt;]+)&lt;&#39;</span>, <span class="m">1</span>, EventData)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="nf">not</span>(Computer <span class="k">has_any</span> (postesAdmin))
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, TargetUserName, TargetDomainName, SidList, TargetLogonId
+</span></span></code></pre></div>
+<figcaption>Membres de groupes spéciaux connectés hors des postes d&#39;administration</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4964&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">not</span> <span class="na">host.hostname</span> <span class="k">startswith~</span> <span class="s">&#39;PAW&#39;</span>   <span class="c1">// adapter à votre convention</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">select</span> timestamp, <span class="na">host.hostname</span>, <span class="na">action.properties.TargetUserName</span>, <span class="na">action.properties.SidList</span>
+</span></span></code></pre></div>
+<figcaption>Membres de groupes spéciaux connectés hors postes d&#39;administration</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>La règle SigmaHQ <em>User with Privileges Logon</em> (<code>94309181-d345-4cbf-b5fe-061769bdf9cb</code>, dans <code>rules-placeholder</code>) couvre 4672 et 4964 avec une liste de comptes autorisés. Règle dédiée à 4964, avec exclusion des postes d&rsquo;administration :</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Special group member logon outside admin workstations</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">ca347382-8274-4439-bd1d-387a4dbd5f25</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">A member of a group listed in the SpecialGroups registry value logged on to a host that is not an administration workstation.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4964</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.privilege-escalation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.t1078.002</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4964</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_main_paw</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">Computer|startswith</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;PAW&#39;</span><span class="w">   </span><span class="c"># adapter à votre convention de nommage</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection and not filter_main_paw</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Planned administration from a non-standard host</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>Membre d&#39;un groupe spécial connecté hors des postes d&#39;administration</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4964</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">search</span> <span class="k">NOT</span> host <span class="k">IN</span> (<span class="s">&#34;PAW*&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">table</span> _time, host, TargetDomainName, TargetUserName, SidList, TargetLogonId
+</span></span></code></pre></div>
+<figcaption>Connexions des membres de groupes spéciaux</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Le bruit dépend entièrement de la liste : n&rsquo;y mettez que des groupes dont les membres se connectent rarement et depuis des machines connues.</li>
+<li>Les tâches et services qui tournent sous un compte d&rsquo;un groupe spécial produisent un 4964 à chaque exécution ; c&rsquo;est en soi un écart au modèle d&rsquo;administration à corriger.</li>
+<li>Sans la valeur de registre, l&rsquo;événement n&rsquo;existe pas : vérifiez son déploiement avant de conclure à l&rsquo;absence de connexion.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4624/">4624</a> — ouverture de la session (même <code>TargetLogonId</code>)</li>
+<li><a href="/windows/4672/">4672</a> — privilèges spéciaux attribués à la même session</li>
+<li><a href="/windows/4728/">4728</a>, <a href="/windows/4732/">4732</a>, <a href="/windows/4756/">4756</a> — ajout d&rsquo;un membre aux groupes surveillés</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4964" target="_blank" rel="noopener">Microsoft Learn — 4964(S): Special groups have been assigned to a new logon</a></li>
+<li><a href="https://techcommunity.microsoft.com/blog/askds/special-groups-auditing-via-group-policy-preferences/395095" target="_blank" rel="noopener">Microsoft Tech Community — Special Groups Auditing via Group Policy Preferences</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

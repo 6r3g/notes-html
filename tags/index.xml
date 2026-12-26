@@ -1,0 +1,1174 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Tags on NOTES.6R3G.FR</title>
+		<link>/tags/</link>
+		<description>Recent content in Tags on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Account-Lockout</title>
+				<link>/tags/account-lockout/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/account-lockout/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Account-Management</title>
+				<link>/tags/account-management/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/account-management/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Active-Directory</title>
+				<link>/tags/active-directory/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/active-directory/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Adcs</title>
+				<link>/tags/adcs/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/adcs/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Certificates</title>
+				<link>/tags/certificates/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/certificates/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Code-Integrity</title>
+				<link>/tags/code-integrity/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/code-integrity/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Collection</title>
+				<link>/tags/collection/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/collection/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Credential-Access</title>
+				<link>/tags/credential-access/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/credential-access/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Credential-Validation</title>
+				<link>/tags/credential-validation/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/credential-validation/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Cve-2021-42287</title>
+				<link>/tags/cve-2021-42287/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/cve-2021-42287/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Cve-2024-37085</title>
+				<link>/tags/cve-2024-37085/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/cve-2024-37085/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Cve-2026-54121</title>
+				<link>/tags/cve-2026-54121/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/cve-2026-54121/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Defense-Evasion</title>
+				<link>/tags/defense-evasion/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/defense-evasion/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Discovery</title>
+				<link>/tags/discovery/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/discovery/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Domain-Controller</title>
+				<link>/tags/domain-controller/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/domain-controller/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Dpapi</title>
+				<link>/tags/dpapi/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/dpapi/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Ds-Access</title>
+				<link>/tags/ds-access/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/ds-access/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Ds-Changes</title>
+				<link>/tags/ds-changes/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/ds-changes/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Eventlog</title>
+				<link>/tags/eventlog/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/eventlog/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Execution</title>
+				<link>/tags/execution/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/execution/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>File-Share</title>
+				<link>/tags/file-share/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/file-share/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Forensics</title>
+				<link>/tags/forensics/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/forensics/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Groups</title>
+				<link>/tags/groups/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/groups/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Impact</title>
+				<link>/tags/impact/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/impact/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Initial-Access</title>
+				<link>/tags/initial-access/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/initial-access/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Kerberos</title>
+				<link>/tags/kerberos/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/kerberos/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Lateral-Movement</title>
+				<link>/tags/lateral-movement/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/lateral-movement/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Logoff</title>
+				<link>/tags/logoff/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/logoff/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Logon</title>
+				<link>/tags/logon/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/logon/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Network</title>
+				<link>/tags/network/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/network/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Ntlm</title>
+				<link>/tags/ntlm/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/ntlm/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Object-Access</title>
+				<link>/tags/object-access/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/object-access/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Persistence</title>
+				<link>/tags/persistence/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/persistence/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Pnp</title>
+				<link>/tags/pnp/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/pnp/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Policy-Change</title>
+				<link>/tags/policy-change/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/policy-change/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Privilege-Escalation</title>
+				<link>/tags/privilege-escalation/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/privilege-escalation/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Privilege-Use</title>
+				<link>/tags/privilege-use/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/privilege-use/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Privileged-Access</title>
+				<link>/tags/privileged-access/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/privileged-access/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Process-Creation</title>
+				<link>/tags/process-creation/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/process-creation/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Rdp</title>
+				<link>/tags/rdp/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/rdp/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Registry</title>
+				<link>/tags/registry/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/registry/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Removable-Media</title>
+				<link>/tags/removable-media/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/removable-media/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Scheduled-Task</title>
+				<link>/tags/scheduled-task/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/scheduled-task/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Security-State</title>
+				<link>/tags/security-state/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/security-state/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Special-Groups</title>
+				<link>/tags/special-groups/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/special-groups/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>System</title>
+				<link>/tags/system/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/system/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1003</title>
+				<link>/tags/t1003/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1003/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1003.001</title>
+				<link>/tags/t1003.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1003.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1003.002</title>
+				<link>/tags/t1003.002/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1003.002/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1003.003</title>
+				<link>/tags/t1003.003/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1003.003/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1003.006</title>
+				<link>/tags/t1003.006/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1003.006/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1005</title>
+				<link>/tags/t1005/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1005/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1014</title>
+				<link>/tags/t1014/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1014/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1021</title>
+				<link>/tags/t1021/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1021/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1021.001</title>
+				<link>/tags/t1021.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1021.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1021.002</title>
+				<link>/tags/t1021.002/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1021.002/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1021.006</title>
+				<link>/tags/t1021.006/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1021.006/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1039</title>
+				<link>/tags/t1039/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1039/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1052.001</title>
+				<link>/tags/t1052.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1052.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1053.005</title>
+				<link>/tags/t1053.005/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1053.005/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1059</title>
+				<link>/tags/t1059/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1059/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1059.001</title>
+				<link>/tags/t1059.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1059.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1068</title>
+				<link>/tags/t1068/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1068/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1069.001</title>
+				<link>/tags/t1069.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1069.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1069.002</title>
+				<link>/tags/t1069.002/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1069.002/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1070</title>
+				<link>/tags/t1070/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1070/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1070.001</title>
+				<link>/tags/t1070.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1070.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1070.004</title>
+				<link>/tags/t1070.004/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1070.004/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1070.006</title>
+				<link>/tags/t1070.006/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1070.006/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1078</title>
+				<link>/tags/t1078/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1078/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1078.001</title>
+				<link>/tags/t1078.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1078.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1078.002</title>
+				<link>/tags/t1078.002/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1078.002/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1078.003</title>
+				<link>/tags/t1078.003/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1078.003/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1087.001</title>
+				<link>/tags/t1087.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1087.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1087.002</title>
+				<link>/tags/t1087.002/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1087.002/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1091</title>
+				<link>/tags/t1091/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1091/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1098</title>
+				<link>/tags/t1098/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1098/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1098.007</title>
+				<link>/tags/t1098.007/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1098.007/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1110</title>
+				<link>/tags/t1110/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1110/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1110.001</title>
+				<link>/tags/t1110.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1110.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1110.003</title>
+				<link>/tags/t1110.003/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1110.003/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1112</title>
+				<link>/tags/t1112/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1112/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1134</title>
+				<link>/tags/t1134/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1134/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1134.003</title>
+				<link>/tags/t1134.003/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1134.003/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1134.005</title>
+				<link>/tags/t1134.005/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1134.005/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1136</title>
+				<link>/tags/t1136/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1136/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1136.001</title>
+				<link>/tags/t1136.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1136.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1136.002</title>
+				<link>/tags/t1136.002/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1136.002/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1187</title>
+				<link>/tags/t1187/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1187/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1200</title>
+				<link>/tags/t1200/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1200/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1201</title>
+				<link>/tags/t1201/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1201/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1207</title>
+				<link>/tags/t1207/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1207/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1210</title>
+				<link>/tags/t1210/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1210/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1218</title>
+				<link>/tags/t1218/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1218/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1222.001</title>
+				<link>/tags/t1222.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1222.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1484.001</title>
+				<link>/tags/t1484.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1484.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1484.002</title>
+				<link>/tags/t1484.002/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1484.002/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1485</title>
+				<link>/tags/t1485/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1485/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1490</title>
+				<link>/tags/t1490/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1490/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1531</title>
+				<link>/tags/t1531/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1531/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1543.003</title>
+				<link>/tags/t1543.003/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1543.003/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1550.002</title>
+				<link>/tags/t1550.002/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1550.002/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1550.003</title>
+				<link>/tags/t1550.003/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1550.003/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1555</title>
+				<link>/tags/t1555/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1555/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1555.003</title>
+				<link>/tags/t1555.003/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1555.003/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1555.004</title>
+				<link>/tags/t1555.004/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1555.004/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1556</title>
+				<link>/tags/t1556/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1556/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1557</title>
+				<link>/tags/t1557/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1557/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1558</title>
+				<link>/tags/t1558/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1558/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1558.003</title>
+				<link>/tags/t1558.003/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1558.003/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1558.004</title>
+				<link>/tags/t1558.004/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1558.004/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1562.001</title>
+				<link>/tags/t1562.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1562.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1562.002</title>
+				<link>/tags/t1562.002/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1562.002/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1562.004</title>
+				<link>/tags/t1562.004/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1562.004/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1562.006</title>
+				<link>/tags/t1562.006/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1562.006/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1563.002</title>
+				<link>/tags/t1563.002/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1563.002/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1566.001</title>
+				<link>/tags/t1566.001/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1566.001/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1569.002</title>
+				<link>/tags/t1569.002/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1569.002/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1572</title>
+				<link>/tags/t1572/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1572/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1574</title>
+				<link>/tags/t1574/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1574/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>T1649</title>
+				<link>/tags/t1649/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/t1649/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>User-Account-Management</title>
+				<link>/tags/user-account-management/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/user-account-management/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Wfp</title>
+				<link>/tags/wfp/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/wfp/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Windows-Security</title>
+				<link>/tags/windows-security/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/windows-security/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Workstation-Lock</title>
+				<link>/tags/workstation-lock/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/tags/workstation-lock/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Apt</title>
+				<link>/tags/apt/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/apt/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Awk</title>
+				<link>/tags/awk/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/awk/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Certificate</title>
+				<link>/tags/certificate/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/certificate/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Certutil</title>
+				<link>/tags/certutil/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/certutil/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Chhoto</title>
+				<link>/tags/chhoto/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/chhoto/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Chisel</title>
+				<link>/tags/chisel/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/chisel/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Cmd</title>
+				<link>/tags/cmd/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/cmd/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Compression</title>
+				<link>/tags/compression/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/compression/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Curl</title>
+				<link>/tags/curl/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/curl/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Docker</title>
+				<link>/tags/docker/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/docker/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Docker-Compose</title>
+				<link>/tags/docker-compose/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/docker-compose/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Encryption</title>
+				<link>/tags/encryption/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/encryption/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Ffmpeg</title>
+				<link>/tags/ffmpeg/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/ffmpeg/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Find</title>
+				<link>/tags/find/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/find/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Git</title>
+				<link>/tags/git/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/git/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Gpg</title>
+				<link>/tags/gpg/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/gpg/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>html</title>
+				<link>/tags/html/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/html/</guid>
+				<description>&lt;blockquote&gt;&#xA;&lt;p&gt;The HyperText Markup Language or HTML is the standard markup language for documents designed to be displayed in a web browser. It is often assisted by technologies such as Cascading Style Sheets and scripting languages such as JavaScript. &lt;a href=&#34;https://en.wikipedia.org/wiki/HTML&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Wikipedia&lt;/a&gt;&lt;/p&gt;&#xA;&#xA;&lt;/blockquote&gt;</description>
+			</item>
+			<item>
+				<title>Http</title>
+				<link>/tags/http/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/http/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Java-Keytool</title>
+				<link>/tags/java-keytool/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/java-keytool/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Jq</title>
+				<link>/tags/jq/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/jq/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>K8s</title>
+				<link>/tags/k8s/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/k8s/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Kubernetes</title>
+				<link>/tags/kubernetes/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/kubernetes/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Ldapsearch</title>
+				<link>/tags/ldapsearch/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/ldapsearch/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Lftp</title>
+				<link>/tags/lftp/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/lftp/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Netexec</title>
+				<link>/tags/netexec/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/netexec/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Nmap</title>
+				<link>/tags/nmap/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/nmap/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Nsenter</title>
+				<link>/tags/nsenter/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/nsenter/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Nxc</title>
+				<link>/tags/nxc/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/nxc/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Openssl</title>
+				<link>/tags/openssl/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/openssl/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Powershell</title>
+				<link>/tags/powershell/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/powershell/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Reverse-Shell</title>
+				<link>/tags/reverse-shell/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/reverse-shell/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Revshell</title>
+				<link>/tags/revshell/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/revshell/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Sed</title>
+				<link>/tags/sed/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/sed/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Service</title>
+				<link>/tags/service/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/service/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>shell</title>
+				<link>/tags/shell/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/shell/</guid>
+				<description>&lt;p&gt;Binaries that can start an interactive shell, often to break out of a&#xA;restricted environment.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Sqlmap</title>
+				<link>/tags/sqlmap/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/sqlmap/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Ssh</title>
+				<link>/tags/ssh/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/ssh/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Systemctl</title>
+				<link>/tags/systemctl/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/systemctl/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Xfreerdp</title>
+				<link>/tags/xfreerdp/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/xfreerdp/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Yopass</title>
+				<link>/tags/yopass/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/tags/yopass/</guid>
+				<description></description>
+			</item>
+	</channel>
+</rss>

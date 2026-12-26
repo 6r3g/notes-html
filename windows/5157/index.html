@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5157 — The Windows Filtering Platform has blocked a connection | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Connexion réseau bloquée par le pare-feu, avec le processus : agent EDR empêché de communiquer (EDRSilencer).">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">5157 — The Windows Filtering Platform has blocked a connection</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/wfp/">#wfp</a></li>
+  <li><a href="/tags/network/">#network</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1562.004/">#T1562.004</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>5157 est enregistré par la plateforme de filtrage Windows (WFP) pour chaque connexion bloquée, avec le processus (<code>Application</code>), le sens, les adresses et les ports. C&rsquo;est une journalisation réseau par processus intégrée à Windows, comparable à l&rsquo;événement 3 de Sysmon.</p>
+<p>Un agent de sécurité dont les connexions sont bloquées alors que le pare-feu n&rsquo;a pas été configuré pour cela signale un outil comme EDRSilencer, qui ajoute des filtres WFP pour couper l&rsquo;EDR de sa console.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Object Access</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Filtering Platform Connection (<code>{0CCE9226-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Échec, sur tous les postes et serveurs</td></tr>
+<tr><td>Volume</td><td>Moyen, selon la politique de pare-feu</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9226-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des connexions de la plateforme de filtrage</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Application</code></td><td>Processus, au format <code>\device\harddiskvolumeN\…</code></td></tr>
+<tr><td><code>ProcessID</code></td><td>PID du processus</td></tr>
+<tr><td><code>Direction</code></td><td><code>%%14592</code> entrant, <code>%%14593</code> sortant</td></tr>
+<tr><td><code>SourceAddress</code>, <code>SourcePort</code></td><td>Origine</td></tr>
+<tr><td><code>DestAddress</code>, <code>DestPort</code></td><td>Destination</td></tr>
+<tr><td><code>Protocol</code></td><td><code>6</code> TCP, <code>17</code> UDP</td></tr>
+<tr><td><code>LayerName</code>, <code>LayerRTID</code></td><td>Couche WFP (<code>44</code> = acceptation de connexion entrante)</td></tr>
+<tr><td><code>FilterRTID</code></td><td>Filtre WFP qui a pris la décision</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Agents EDR bloqués</strong> : <code>Application</code> correspondant à un agent de sécurité (<code>MsSense.exe</code>, <code>CSFalconService.exe</code>, <code>SentinelAgent.exe</code>…).</li>
+<li><strong>Corrélation WFP</strong> : 5157 sur un agent après un <a href="/windows/5447/">5447</a> ou un <a href="/windows/5441/">5441</a> montrant un nouveau filtre.</li>
+<li><strong>Balayage entrant</strong> : nombreuses connexions entrantes bloquées depuis une même source interne.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 5157</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1562/004/" target="_blank" rel="noopener">T1562.004</a> Disable or Modify System Firewall</td><td>Filtres WFP ajoutés pour isoler l&rsquo;EDR</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1046/" target="_blank" rel="noopener">T1046</a> Network Service Discovery</td><td>Balayage bloqué</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">5157</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-1</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">App</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">Application</span><span class="p">;</span> <span class="n">Dst</span> <span class="p">=</span> <span class="s2">&#34;</span><span class="p">$(</span><span class="nv">$d</span><span class="p">.</span><span class="n">DestAddress</span><span class="p">)</span><span class="s2">:</span><span class="p">$(</span><span class="nv">$d</span><span class="p">.</span><span class="n">DestPort</span><span class="p">)</span><span class="s2">&#34;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Group-Object</span> <span class="n">App</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Count</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Count</span><span class="p">,</span> <span class="n">Name</span> <span class="n">-First</span> <span class="mf">20</span></span></span></code></pre></div>
+<figcaption>Connexions bloquées par processus</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><p>Les champs réseau de 5156 et 5157 ne sont pas des colonnes de <code>SecurityEvent</code> : on les extrait de <code>EventData</code>.</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">5157</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> App <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;Application&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> App <span class="k">matches</span> <span class="k">regex</span> <span class="s">@&#34;(?i)\\(MsSense|SenseCncProxy|MsMpEng|CSFalconService|SentinelAgent|elastic-agent|xagt|TaniumClient|cb|RepMgr)\.exe$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Blocages <span class="o">=</span> <span class="nf">count</span>(), Premier <span class="o">=</span> <span class="nf">min</span>(TimeGenerated) <span class="k">by</span> Computer, App
+</span></span></code></pre></div>
+<figcaption>Agents de sécurité bloqués par le pare-feu</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;5157&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.Application</span> <span class="k">matches</span> <span class="k">regex</span> <span class="s">&#39;.*\\(MsSense|SenseCncProxy|MsMpEng|CSFalconService|SentinelAgent|elastic-agent|xagt|TaniumClient)\.exe&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Blocages <span class="o">=</span> <span class="nf">count</span>() <span class="k">by</span> <span class="na">host.hostname</span>, <span class="na">action.properties.Application</span>
+</span></span></code></pre></div>
+<figcaption>Agents de sécurité bloqués par le pare-feu</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règle SigmaHQ qui utilise 5157 :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/object_access/win_security_wfp_endpoint_agent_blocked.yml" target="_blank" rel="noopener">Windows Filtering Platform Blocked Connection From EDR Agent Binary</a></td><td>high</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Windows Filtering Platform Blocked Connection From EDR Agent Binary</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">bacf58c6-e199-4040-a94f-95dea0f1e45a</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p">|</span><span class="sd">
+</span></span></span><span class="line"><span class="cl"><span class="sd">    Detects a Windows Filtering Platform (WFP) blocked connection event involving common Endpoint Detection and Response (EDR) agents.
+</span></span></span><span class="line"><span class="cl"><span class="sd">    Adversaries may use WFP filters to prevent Endpoint Detection and Response (EDR) agents from reporting security events.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://github.com/netero1010/EDRSilencer</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://github.com/amjcyber/EDRNoiseMaker</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://ghoulsec.medium.com/misc-series-4-forensics-on-edrsilencer-events-428b20b3f983</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">author</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;@gott_cyber&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="ld">2024-01-08</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.defense-impairment</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.t1685</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">definition</span><span class="p">:</span><span class="w"> </span><span class="nt">&#39;Requirements</span><span class="p">:</span><span class="w"> </span><span class="l">Audit Filtering Platform Connection needs to be enabled&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">5157</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">Application|endswith</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\AmSvc.exe&#39;</span><span class="w"> </span><span class="c"># Cybereason</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\cb.exe&#39;</span><span class="w"> </span><span class="c"># Carbon Black EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\CETASvc.exe&#39;</span><span class="w"> </span><span class="c"># TrendMicro Apex One</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\CNTAoSMgr.exe&#39;</span><span class="w"> </span><span class="c"># TrendMicro Apex One</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\CrAmTray.exe&#39;</span><span class="w"> </span><span class="c"># Cybereason</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\CrsSvc.exe&#39;</span><span class="w"> </span><span class="c"># Cybereason</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\CSFalconContainer.exe&#39;</span><span class="w"> </span><span class="c"># CrowdStrike Falcon</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\CSFalconService.exe&#39;</span><span class="w"> </span><span class="c"># CrowdStrike Falcon</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\CybereasonAV.exe&#39;</span><span class="w"> </span><span class="c"># Cybereason</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\CylanceSvc.exe&#39;</span><span class="w"> </span><span class="c"># Cylance</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\cyserver.exe&#39;</span><span class="w"> </span><span class="c"># Palo Alto Networks Traps/Cortex XDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\CyveraService.exe&#39;</span><span class="w"> </span><span class="c"># Palo Alto Networks Traps/Cortex XDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\CyvrFsFlt.exe&#39;</span><span class="w"> </span><span class="c"># Palo Alto Networks Traps/Cortex XDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\EIConnector.exe&#39;</span><span class="w"> </span><span class="c"># ESET Inspect</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\elastic-agent.exe&#39;</span><span class="w"> </span><span class="c"># Elastic EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\elastic-endpoint.exe&#39;</span><span class="w"> </span><span class="c"># Elastic EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\EndpointBasecamp.exe&#39;</span><span class="w"> </span><span class="c"># TrendMicro Apex One</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\ExecutionPreventionSvc.exe&#39;</span><span class="w"> </span><span class="c"># Cybereason</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\filebeat.exe&#39;</span><span class="w"> </span><span class="c"># Elastic EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\fortiedr.exe&#39;</span><span class="w"> </span><span class="c"># FortiEDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\hmpalert.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\hurukai.exe&#39;</span><span class="w"> </span><span class="c"># Harfanglab EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\LogProcessorService.exe&#39;</span><span class="w"> </span><span class="c"># SentinelOne</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\mcsagent.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\mcsclient.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\MsMpEng.exe&#39;</span><span class="w"> </span><span class="c"># Microsoft Defender for Endpoint and Microsoft Defender Antivirus</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\MsSense.exe&#39;</span><span class="w"> </span><span class="c"># Microsoft Defender for Endpoint and Microsoft Defender Antivirus</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\Ntrtscan.exe&#39;</span><span class="w"> </span><span class="c"># TrendMicro Apex One</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\PccNTMon.exe&#39;</span><span class="w"> </span><span class="c"># TrendMicro Apex One</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\QualysAgent.exe&#39;</span><span class="w"> </span><span class="c"># Qualys EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\RepMgr.exe&#39;</span><span class="w"> </span><span class="c"># Carbon Black Cloud</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\RepUtils.exe&#39;</span><span class="w"> </span><span class="c"># Carbon Black Cloud</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\RepUx.exe&#39;</span><span class="w"> </span><span class="c"># Carbon Black Cloud</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\RepWAV.exe&#39;</span><span class="w"> </span><span class="c"># Carbon Black Cloud</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\RepWSC.exe&#39;</span><span class="w"> </span><span class="c"># Carbon Black Cloud</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\sedservice.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\SenseCncProxy.exe&#39;</span><span class="w"> </span><span class="c"># Microsoft Defender for Endpoint and Microsoft Defender Antivirus</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\SenseIR.exe&#39;</span><span class="w"> </span><span class="c"># Microsoft Defender for Endpoint and Microsoft Defender Antivirus</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\SenseNdr.exe&#39;</span><span class="w"> </span><span class="c"># Microsoft Defender for Endpoint and Microsoft Defender Antivirus</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\SenseSampleUploader.exe&#39;</span><span class="w"> </span><span class="c"># Microsoft Defender for Endpoint and Microsoft Defender Antivirus</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\SentinelAgent.exe&#39;</span><span class="w"> </span><span class="c"># SentinelOne</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\SentinelAgentWorker.exe&#39;</span><span class="w"> </span><span class="c"># SentinelOne</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\SentinelBrowserNativeHost.exe&#39;</span><span class="w"> </span><span class="c"># SentinelOne</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\SentinelHelperService.exe&#39;</span><span class="w"> </span><span class="c"># SentinelOne</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\SentinelServiceHost.exe&#39;</span><span class="w"> </span><span class="c"># SentinelOne</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\SentinelStaticEngine.exe&#39;</span><span class="w"> </span><span class="c"># SentinelOne</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\SentinelStaticEngineScanner.exe&#39;</span><span class="w"> </span><span class="c"># SentinelOne</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\sfc.exe&#39;</span><span class="w"> </span><span class="c"># Cisco Secure Endpoint (Formerly Cisco AMP)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\sophos ui.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\sophosfilescanner.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\sophosfs.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\sophoshealth.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\sophosips.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\sophosLivequeryservice.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\sophosnetfilter.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\sophosntpservice.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\sophososquery.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\sspservice.exe&#39;</span><span class="w"> </span><span class="c"># Sophos EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\TaniumClient.exe&#39;</span><span class="w"> </span><span class="c"># Tanium</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\TaniumCX.exe&#39;</span><span class="w"> </span><span class="c"># Tanium</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\TaniumDetectEngine.exe&#39;</span><span class="w"> </span><span class="c"># Tanium</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\TMBMSRV.exe&#39;</span><span class="w"> </span><span class="c"># TrendMicro Apex One</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\TmCCSF.exe&#39;</span><span class="w"> </span><span class="c"># TrendMicro Apex One</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\TmListen.exe&#39;</span><span class="w"> </span><span class="c"># TrendMicro Apex One</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\TmWSCSvc.exe&#39;</span><span class="w"> </span><span class="c"># TrendMicro Apex One</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\Traps.exe&#39;</span><span class="w"> </span><span class="c"># Palo Alto Networks Traps/Cortex XDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\winlogbeat.exe&#39;</span><span class="w"> </span><span class="c"># Elastic EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\WSCommunicator.exe&#39;</span><span class="w"> </span><span class="c"># TrendMicro Apex One</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\xagt.exe&#39;</span><span class="w"> </span><span class="c"># Trellix EDR</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Unlikely</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>Windows Filtering Platform Blocked Connection From EDR Agent Binary</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">5157</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">regex</span> Application<span class="o">=</span><span class="s">&#34;(?i)\\\\(MsSense|SenseCncProxy|MsMpEng|CSFalconService|SentinelAgent|elastic-agent|xagt|TaniumClient)\.exe$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> count <span class="nf">min</span>(_time) <span class="k">as</span> premier <span class="k">by</span> host, Application
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">convert</span> <span class="nf">ctime</span>(premier)
+</span></span></code></pre></div>
+<figcaption>Agents de sécurité bloqués</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Une politique de pare-feu stricte bloque légitimement beaucoup de connexions entrantes ; ce sont les blocages <strong>sortants</strong> d&rsquo;agents de sécurité qui comptent.</li>
+<li>Une mise à jour d&rsquo;agent mal intégrée à la politique de pare-feu peut provoquer de vrais blocages.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/5156/">5156</a> — connexion autorisée</li>
+<li><a href="/windows/5447/">5447</a> — filtre WFP modifié</li>
+<li><a href="/windows/5441/">5441</a> — filtre WFP présent au démarrage</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-5157" target="_blank" rel="noopener">Microsoft Learn — 5157: The Windows Filtering Platform has blocked a connection</a></li>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/audit-filtering-platform-connection" target="_blank" rel="noopener">Microsoft Learn — Audit Filtering Platform Connection</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/object_access/win_security_wfp_endpoint_agent_blocked.yml" target="_blank" rel="noopener">SigmaHQ — win_security_wfp_endpoint_agent_blocked.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

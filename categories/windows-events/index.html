@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#Windows events | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Quick notes and tips, in the spirit of GTFOBins and RFCs.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+<link rel="alternate" type="application/rss+xml" href="/categories/windows-events/index.xml" title="NOTES.6R3G.FR">
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">Windows events</h1>
+<div class="table-wrap">
+<table class="index-table notes-list">
+  <thead>
+    <tr><th scope="col">Title</th><th scope="col">Tags</th></tr>
+  </thead>
+  <tbody id="index-body">
+    <tr>
+      <td><a href="/windows/1102/" title="1102 — The audit log was cleared">1102 — The audit log was cleared</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/eventlog/">#eventlog</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1070.001/">#T1070.001</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4611/" title="4611 — A trusted logon process has been registered with the Local Security Authority">4611 — A trusted logon process has been registered with the Local Security Authority</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/system/">#system</a></li>
+  <li><a href="/tags/credential-access/">#credential-access</a></li>
+  <li><a href="/tags/t1558/">#T1558</a></li>
+  <li><a href="/tags/t1550.003/">#T1550.003</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4616/" title="4616 — The system time was changed">4616 — The system time was changed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/security-state/">#security-state</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1070.006/">#T1070.006</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4624/" title="4624 — An account was successfully logged on">4624 — An account was successfully logged on</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/t1078/">#T1078</a></li>
+  <li><a href="/tags/t1021/">#T1021</a></li>
+  <li><a href="/tags/t1550.002/">#T1550.002</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4625/" title="4625 — An account failed to log on">4625 — An account failed to log on</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/account-lockout/">#account-lockout</a></li>
+  <li><a href="/tags/t1110/">#T1110</a></li>
+  <li><a href="/tags/t1110.001/">#T1110.001</a></li>
+  <li><a href="/tags/t1110.003/">#T1110.003</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4634/" title="4634 — An account was logged off">4634 — An account was logged off</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logoff/">#logoff</a></li>
+  <li><a href="/tags/forensics/">#forensics</a></li>
+  <li><a href="/tags/t1078/">#T1078</a></li>
+  <li><a href="/tags/t1021/">#T1021</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4647/" title="4647 — User initiated logoff">4647 — User initiated logoff</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logoff/">#logoff</a></li>
+  <li><a href="/tags/forensics/">#forensics</a></li>
+  <li><a href="/tags/t1078/">#T1078</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4648/" title="4648 — A logon was attempted using explicit credentials">4648 — A logon was attempted using explicit credentials</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/lateral-movement/">#lateral-movement</a></li>
+  <li><a href="/tags/t1078/">#T1078</a></li>
+  <li><a href="/tags/t1021/">#T1021</a></li>
+  <li><a href="/tags/t1134.003/">#T1134.003</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4649/" title="4649 — A replay attack was detected">4649 — A replay attack was detected</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/kerberos/">#kerberos</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/t1558/">#T1558</a></li>
+  <li><a href="/tags/t1550.003/">#T1550.003</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4656/" title="4656 — A handle to an object was requested">4656 — A handle to an object was requested</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/object-access/">#object-access</a></li>
+  <li><a href="/tags/credential-access/">#credential-access</a></li>
+  <li><a href="/tags/t1003.001/">#T1003.001</a></li>
+  <li><a href="/tags/t1003.002/">#T1003.002</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4657/" title="4657 — A registry value was modified">4657 — A registry value was modified</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/registry/">#registry</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1112/">#T1112</a></li>
+  <li><a href="/tags/t1562.001/">#T1562.001</a></li>
+  <li><a href="/tags/t1562.006/">#T1562.006</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4658/" title="4658 — The handle to an object was closed">4658 — The handle to an object was closed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/object-access/">#object-access</a></li>
+  <li><a href="/tags/t1070.004/">#T1070.004</a></li>
+  <li><a href="/tags/t1485/">#T1485</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4661/" title="4661 — A handle to an object was requested">4661 — A handle to an object was requested</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/ds-access/">#ds-access</a></li>
+  <li><a href="/tags/discovery/">#discovery</a></li>
+  <li><a href="/tags/t1087.002/">#T1087.002</a></li>
+  <li><a href="/tags/t1069.002/">#T1069.002</a></li>
+  <li><a href="/tags/t1201/">#T1201</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4662/" title="4662 — An operation was performed on an object">4662 — An operation was performed on an object</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/ds-access/">#ds-access</a></li>
+  <li><a href="/tags/credential-access/">#credential-access</a></li>
+  <li><a href="/tags/t1003.006/">#T1003.006</a></li>
+  <li><a href="/tags/t1555/">#T1555</a></li>
+  <li><a href="/tags/t1222.001/">#T1222.001</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4663/" title="4663 — An attempt was made to access an object">4663 — An attempt was made to access an object</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/object-access/">#object-access</a></li>
+  <li><a href="/tags/credential-access/">#credential-access</a></li>
+  <li><a href="/tags/collection/">#collection</a></li>
+  <li><a href="/tags/t1555.003/">#T1555.003</a></li>
+  <li><a href="/tags/t1003.001/">#T1003.001</a></li>
+  <li><a href="/tags/t1005/">#T1005</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4672/" title="4672 — Special privileges assigned to new logon">4672 — Special privileges assigned to new logon</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/privileged-access/">#privileged-access</a></li>
+  <li><a href="/tags/t1078/">#T1078</a></li>
+  <li><a href="/tags/t1078.002/">#T1078.002</a></li>
+  <li><a href="/tags/t1078.003/">#T1078.003</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4673/" title="4673 — A privileged service was called">4673 — A privileged service was called</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/privilege-use/">#privilege-use</a></li>
+  <li><a href="/tags/privilege-escalation/">#privilege-escalation</a></li>
+  <li><a href="/tags/t1543.003/">#T1543.003</a></li>
+  <li><a href="/tags/t1068/">#T1068</a></li>
+  <li><a href="/tags/t1558/">#T1558</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4674/" title="4674 — An operation was attempted on a privileged object">4674 — An operation was attempted on a privileged object</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/privilege-use/">#privilege-use</a></li>
+  <li><a href="/tags/lateral-movement/">#lateral-movement</a></li>
+  <li><a href="/tags/t1543.003/">#T1543.003</a></li>
+  <li><a href="/tags/t1569.002/">#T1569.002</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4688/" title="4688 — A new process has been created">4688 — A new process has been created</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/process-creation/">#process-creation</a></li>
+  <li><a href="/tags/t1059/">#T1059</a></li>
+  <li><a href="/tags/t1059.001/">#T1059.001</a></li>
+  <li><a href="/tags/t1218/">#T1218</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4692/" title="4692 — Backup of data protection master key was attempted">4692 — Backup of data protection master key was attempted</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/dpapi/">#dpapi</a></li>
+  <li><a href="/tags/credential-access/">#credential-access</a></li>
+  <li><a href="/tags/t1555/">#T1555</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4697/" title="4697 — A service was installed in the system">4697 — A service was installed in the system</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/system/">#system</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/execution/">#execution</a></li>
+  <li><a href="/tags/t1543.003/">#T1543.003</a></li>
+  <li><a href="/tags/t1569.002/">#T1569.002</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4698/" title="4698 — A scheduled task was created">4698 — A scheduled task was created</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/scheduled-task/">#scheduled-task</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/execution/">#execution</a></li>
+  <li><a href="/tags/t1053.005/">#T1053.005</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4699/" title="4699 — A scheduled task was deleted">4699 — A scheduled task was deleted</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/scheduled-task/">#scheduled-task</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1053.005/">#T1053.005</a></li>
+  <li><a href="/tags/t1070/">#T1070</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4701/" title="4701 — A scheduled task was disabled">4701 — A scheduled task was disabled</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/scheduled-task/">#scheduled-task</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1053.005/">#T1053.005</a></li>
+  <li><a href="/tags/t1562.001/">#T1562.001</a></li>
+  <li><a href="/tags/t1490/">#T1490</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4702/" title="4702 — A scheduled task was updated">4702 — A scheduled task was updated</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/scheduled-task/">#scheduled-task</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1053.005/">#T1053.005</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4704/" title="4704 — A user right was assigned">4704 — A user right was assigned</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/policy-change/">#policy-change</a></li>
+  <li><a href="/tags/privilege-escalation/">#privilege-escalation</a></li>
+  <li><a href="/tags/t1484.001/">#T1484.001</a></li>
+  <li><a href="/tags/t1134/">#T1134</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4706/" title="4706 — A new trust was created to a domain">4706 — A new trust was created to a domain</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/policy-change/">#policy-change</a></li>
+  <li><a href="/tags/active-directory/">#active-directory</a></li>
+  <li><a href="/tags/t1484.002/">#T1484.002</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4719/" title="4719 — System audit policy was changed">4719 — System audit policy was changed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/policy-change/">#policy-change</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1562.002/">#T1562.002</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4720/" title="4720 — A user account was created">4720 — A user account was created</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/user-account-management/">#user-account-management</a></li>
+  <li><a href="/tags/t1136/">#T1136</a></li>
+  <li><a href="/tags/t1136.001/">#T1136.001</a></li>
+  <li><a href="/tags/t1136.002/">#T1136.002</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4722/" title="4722 — A user account was enabled">4722 — A user account was enabled</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1078/">#T1078</a></li>
+  <li><a href="/tags/t1078.001/">#T1078.001</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4724/" title="4724 — An attempt was made to reset an account&#39;s password">4724 — An attempt was made to reset an account&#39;s password</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/privilege-escalation/">#privilege-escalation</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4725/" title="4725 — A user account was disabled">4725 — A user account was disabled</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/impact/">#impact</a></li>
+  <li><a href="/tags/t1531/">#T1531</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4726/" title="4726 — A user account was deleted">4726 — A user account was deleted</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/impact/">#impact</a></li>
+  <li><a href="/tags/t1070/">#T1070</a></li>
+  <li><a href="/tags/t1531/">#T1531</a></li>
+  <li><a href="/tags/t1136/">#T1136</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4727/" title="4727 — A security-enabled global group was created">4727 — A security-enabled global group was created</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/groups/">#groups</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/cve-2024-37085/">#cve-2024-37085</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4728/" title="4728 — A member was added to a security-enabled global group">4728 — A member was added to a security-enabled global group</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/groups/">#groups</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1098.007/">#T1098.007</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4729/" title="4729 — A member was removed from a security-enabled global group">4729 — A member was removed from a security-enabled global group</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/groups/">#groups</a></li>
+  <li><a href="/tags/t1531/">#T1531</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4730/" title="4730 — A security-enabled global group was deleted">4730 — A security-enabled global group was deleted</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/groups/">#groups</a></li>
+  <li><a href="/tags/t1531/">#T1531</a></li>
+  <li><a href="/tags/t1070/">#T1070</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4731/" title="4731 — A security-enabled local group was created">4731 — A security-enabled local group was created</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/groups/">#groups</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/cve-2024-37085/">#cve-2024-37085</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4732/" title="4732 — A member was added to a security-enabled local group">4732 — A member was added to a security-enabled local group</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/groups/">#groups</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1098.007/">#T1098.007</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4733/" title="4733 — A member was removed from a security-enabled local group">4733 — A member was removed from a security-enabled local group</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/groups/">#groups</a></li>
+  <li><a href="/tags/t1531/">#T1531</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4737/" title="4737 — A security-enabled global group was changed">4737 — A security-enabled global group was changed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/groups/">#groups</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1134.005/">#T1134.005</a></li>
+  <li><a href="/tags/cve-2024-37085/">#cve-2024-37085</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4738/" title="4738 — A user account was changed">4738 — A user account was changed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1558.004/">#T1558.004</a></li>
+  <li><a href="/tags/t1134.005/">#T1134.005</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4740/" title="4740 — A user account was locked out">4740 — A user account was locked out</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/account-lockout/">#account-lockout</a></li>
+  <li><a href="/tags/credential-access/">#credential-access</a></li>
+  <li><a href="/tags/t1110/">#T1110</a></li>
+  <li><a href="/tags/t1531/">#T1531</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4741/" title="4741 — A computer account was created">4741 — A computer account was created</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/active-directory/">#active-directory</a></li>
+  <li><a href="/tags/t1136.002/">#T1136.002</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1649/">#T1649</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4742/" title="4742 — A computer account was changed">4742 — A computer account was changed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/active-directory/">#active-directory</a></li>
+  <li><a href="/tags/t1207/">#T1207</a></li>
+  <li><a href="/tags/t1210/">#T1210</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4743/" title="4743 — A computer account was deleted">4743 — A computer account was deleted</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/active-directory/">#active-directory</a></li>
+  <li><a href="/tags/t1070/">#T1070</a></li>
+  <li><a href="/tags/t1136.002/">#T1136.002</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4754/" title="4754 — A security-enabled universal group was created">4754 — A security-enabled universal group was created</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/groups/">#groups</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/cve-2024-37085/">#cve-2024-37085</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4755/" title="4755 — A security-enabled universal group was changed">4755 — A security-enabled universal group was changed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/groups/">#groups</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1134.005/">#T1134.005</a></li>
+  <li><a href="/tags/cve-2024-37085/">#cve-2024-37085</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4756/" title="4756 — A member was added to a security-enabled universal group">4756 — A member was added to a security-enabled universal group</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/groups/">#groups</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1098.007/">#T1098.007</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4765/" title="4765 — SID History was added to an account">4765 — SID History was added to an account</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/privilege-escalation/">#privilege-escalation</a></li>
+  <li><a href="/tags/t1134.005/">#T1134.005</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4766/" title="4766 — An attempt to add SID History to an account failed">4766 — An attempt to add SID History to an account failed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/privilege-escalation/">#privilege-escalation</a></li>
+  <li><a href="/tags/t1134.005/">#T1134.005</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4767/" title="4767 — A user account was unlocked">4767 — A user account was unlocked</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/account-lockout/">#account-lockout</a></li>
+  <li><a href="/tags/t1110/">#T1110</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4768/" title="4768 — A Kerberos authentication ticket (TGT) was requested">4768 — A Kerberos authentication ticket (TGT) was requested</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/kerberos/">#kerberos</a></li>
+  <li><a href="/tags/credential-access/">#credential-access</a></li>
+  <li><a href="/tags/t1558.004/">#T1558.004</a></li>
+  <li><a href="/tags/t1649/">#T1649</a></li>
+  <li><a href="/tags/t1110/">#T1110</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4769/" title="4769 — A Kerberos service ticket was requested">4769 — A Kerberos service ticket was requested</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/kerberos/">#kerberos</a></li>
+  <li><a href="/tags/domain-controller/">#domain-controller</a></li>
+  <li><a href="/tags/t1558/">#T1558</a></li>
+  <li><a href="/tags/t1558.003/">#T1558.003</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4771/" title="4771 — Kerberos pre-authentication failed">4771 — Kerberos pre-authentication failed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/kerberos/">#kerberos</a></li>
+  <li><a href="/tags/credential-access/">#credential-access</a></li>
+  <li><a href="/tags/t1110/">#T1110</a></li>
+  <li><a href="/tags/t1110.003/">#T1110.003</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4776/" title="4776 — The computer attempted to validate the credentials for an account">4776 — The computer attempted to validate the credentials for an account</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/ntlm/">#ntlm</a></li>
+  <li><a href="/tags/credential-validation/">#credential-validation</a></li>
+  <li><a href="/tags/t1110/">#T1110</a></li>
+  <li><a href="/tags/t1550.002/">#T1550.002</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4778/" title="4778 — A session was reconnected to a Window Station">4778 — A session was reconnected to a Window Station</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/rdp/">#rdp</a></li>
+  <li><a href="/tags/lateral-movement/">#lateral-movement</a></li>
+  <li><a href="/tags/t1021.001/">#T1021.001</a></li>
+  <li><a href="/tags/t1563.002/">#T1563.002</a></li>
+  <li><a href="/tags/t1572/">#T1572</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4779/" title="4779 — A session was disconnected from a Window Station">4779 — A session was disconnected from a Window Station</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/rdp/">#rdp</a></li>
+  <li><a href="/tags/lateral-movement/">#lateral-movement</a></li>
+  <li><a href="/tags/t1021.001/">#T1021.001</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4781/" title="4781 — The name of an account was changed">4781 — The name of an account was changed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/privilege-escalation/">#privilege-escalation</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1068/">#T1068</a></li>
+  <li><a href="/tags/cve-2021-42287/">#cve-2021-42287</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4794/" title="4794 — An attempt was made to set the Directory Services Restore Mode administrator password">4794 — An attempt was made to set the Directory Services Restore Mode administrator password</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1003/">#T1003</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4799/" title="4799 — A security-enabled local group membership was enumerated">4799 — A security-enabled local group membership was enumerated</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/discovery/">#discovery</a></li>
+  <li><a href="/tags/t1069.001/">#T1069.001</a></li>
+  <li><a href="/tags/t1087.001/">#T1087.001</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4800/" title="4800 — The workstation was locked">4800 — The workstation was locked</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/forensics/">#forensics</a></li>
+  <li><a href="/tags/workstation-lock/">#workstation-lock</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4825/" title="4825 — A user was denied the access to Remote Desktop">4825 — A user was denied the access to Remote Desktop</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/lateral-movement/">#lateral-movement</a></li>
+  <li><a href="/tags/t1021.001/">#T1021.001</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4886/" title="4886 — Certificate Services received a certificate request">4886 — Certificate Services received a certificate request</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/adcs/">#adcs</a></li>
+  <li><a href="/tags/certificates/">#certificates</a></li>
+  <li><a href="/tags/t1649/">#T1649</a></li>
+  <li><a href="/tags/cve-2026-54121/">#cve-2026-54121</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4887/" title="4887 — Certificate Services approved a certificate request and issued a certificate">4887 — Certificate Services approved a certificate request and issued a certificate</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/adcs/">#adcs</a></li>
+  <li><a href="/tags/certificates/">#certificates</a></li>
+  <li><a href="/tags/t1649/">#T1649</a></li>
+  <li><a href="/tags/cve-2026-54121/">#cve-2026-54121</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4898/" title="4898 — Certificate Services loaded a template">4898 — Certificate Services loaded a template</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/adcs/">#adcs</a></li>
+  <li><a href="/tags/certificates/">#certificates</a></li>
+  <li><a href="/tags/t1649/">#T1649</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4899/" title="4899 — A Certificate Services template was updated">4899 — A Certificate Services template was updated</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/adcs/">#adcs</a></li>
+  <li><a href="/tags/certificates/">#certificates</a></li>
+  <li><a href="/tags/t1649/">#T1649</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4904/" title="4904 — An attempt was made to register a security event source">4904 — An attempt was made to register a security event source</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/policy-change/">#policy-change</a></li>
+  <li><a href="/tags/credential-access/">#credential-access</a></li>
+  <li><a href="/tags/t1003.003/">#T1003.003</a></li>
+  <li><a href="/tags/t1490/">#T1490</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4905/" title="4905 — An attempt was made to unregister a security event source">4905 — An attempt was made to unregister a security event source</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/policy-change/">#policy-change</a></li>
+  <li><a href="/tags/credential-access/">#credential-access</a></li>
+  <li><a href="/tags/t1003.003/">#T1003.003</a></li>
+  <li><a href="/tags/t1490/">#T1490</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/4964/" title="4964 — Special groups have been assigned to a new logon">4964 — Special groups have been assigned to a new logon</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/privileged-access/">#privileged-access</a></li>
+  <li><a href="/tags/special-groups/">#special-groups</a></li>
+  <li><a href="/tags/t1078.002/">#T1078.002</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/5038/" title="5038 — Code integrity determined that the image hash of a file is not valid">5038 — Code integrity determined that the image hash of a file is not valid</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/system/">#system</a></li>
+  <li><a href="/tags/code-integrity/">#code-integrity</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1014/">#T1014</a></li>
+  <li><a href="/tags/t1574/">#T1574</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/5136/" title="5136 — A directory service object was modified">5136 — A directory service object was modified</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/ds-changes/">#ds-changes</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1484.001/">#T1484.001</a></li>
+  <li><a href="/tags/t1556/">#T1556</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/5137/" title="5137 — A directory service object was created">5137 — A directory service object was created</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/ds-changes/">#ds-changes</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1136.002/">#T1136.002</a></li>
+  <li><a href="/tags/t1557/">#T1557</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/5140/" title="5140 — A network share object was accessed">5140 — A network share object was accessed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/file-share/">#file-share</a></li>
+  <li><a href="/tags/lateral-movement/">#lateral-movement</a></li>
+  <li><a href="/tags/t1021.002/">#T1021.002</a></li>
+  <li><a href="/tags/t1039/">#T1039</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/5145/" title="5145 — A network share object was checked to see whether client can be granted desired access">5145 — A network share object was checked to see whether client can be granted desired access</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/file-share/">#file-share</a></li>
+  <li><a href="/tags/lateral-movement/">#lateral-movement</a></li>
+  <li><a href="/tags/t1021.002/">#T1021.002</a></li>
+  <li><a href="/tags/t1569.002/">#T1569.002</a></li>
+  <li><a href="/tags/t1187/">#T1187</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/5156/" title="5156 — The Windows Filtering Platform has permitted a connection">5156 — The Windows Filtering Platform has permitted a connection</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/wfp/">#wfp</a></li>
+  <li><a href="/tags/network/">#network</a></li>
+  <li><a href="/tags/t1021.006/">#T1021.006</a></li>
+  <li><a href="/tags/t1572/">#T1572</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/5157/" title="5157 — The Windows Filtering Platform has blocked a connection">5157 — The Windows Filtering Platform has blocked a connection</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/wfp/">#wfp</a></li>
+  <li><a href="/tags/network/">#network</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1562.004/">#T1562.004</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/5379/" title="5379 — Credential Manager credentials were read">5379 — Credential Manager credentials were read</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/credential-access/">#credential-access</a></li>
+  <li><a href="/tags/initial-access/">#initial-access</a></li>
+  <li><a href="/tags/t1555.004/">#T1555.004</a></li>
+  <li><a href="/tags/t1566.001/">#T1566.001</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/5441/" title="5441 — The following filter was present when the Windows Filtering Platform Base Filtering Engine started">5441 — The following filter was present when the Windows Filtering Platform Base Filtering Engine started</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/wfp/">#wfp</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1562.001/">#T1562.001</a></li>
+  <li><a href="/tags/t1562.004/">#T1562.004</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/5447/" title="5447 — A Windows Filtering Platform filter has been changed">5447 — A Windows Filtering Platform filter has been changed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/wfp/">#wfp</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/privilege-escalation/">#privilege-escalation</a></li>
+  <li><a href="/tags/t1562.004/">#T1562.004</a></li>
+  <li><a href="/tags/t1134/">#T1134</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/5449/" title="5449 — A Windows Filtering Platform provider context has been changed">5449 — A Windows Filtering Platform provider context has been changed</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/wfp/">#wfp</a></li>
+  <li><a href="/tags/privilege-escalation/">#privilege-escalation</a></li>
+  <li><a href="/tags/t1134/">#T1134</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/6281/" title="6281 — Code Integrity determined that the page hashes of an image file are not valid">6281 — Code Integrity determined that the page hashes of an image file are not valid</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/system/">#system</a></li>
+  <li><a href="/tags/code-integrity/">#code-integrity</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1014/">#T1014</a></li>
+  <li><a href="/tags/t1574/">#T1574</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/6416/" title="6416 — A new external device was recognized by the system">6416 — A new external device was recognized by the system</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/pnp/">#pnp</a></li>
+  <li><a href="/tags/removable-media/">#removable-media</a></li>
+  <li><a href="/tags/t1052.001/">#T1052.001</a></li>
+  <li><a href="/tags/t1200/">#T1200</a></li>
+  <li><a href="/tags/t1091/">#T1091</a></li>
+</ul>
+      </td>
+    </tr>
+    <tr>
+      <td><a href="/windows/6423/" title="6423 — The installation of this device is forbidden by system policy">6423 — The installation of this device is forbidden by system policy</a></td>
+      <td>
+<ul class="tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/pnp/">#pnp</a></li>
+  <li><a href="/tags/removable-media/">#removable-media</a></li>
+  <li><a href="/tags/t1200/">#T1200</a></li>
+  <li><a href="/tags/t1052.001/">#T1052.001</a></li>
+</ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

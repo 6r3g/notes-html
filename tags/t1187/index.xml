@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1187 on NOTES.6R3G.FR</title>
+		<link>/tags/t1187/</link>
+		<description>Recent content in T1187 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1187/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>5145 — A network share object was checked to see whether client can be granted desired access</title>
+				<link>/windows/5145/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/5145/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;5145 est enregistré à chaque vérification d&amp;rsquo;accès à un &lt;strong&gt;fichier ou un canal nommé&lt;/strong&gt; à travers un partage réseau, sur le serveur qui héberge le partage. Il est beaucoup plus détaillé (et volumineux) que &lt;a href=&#34;/windows/5140/&#34;&gt;5140&lt;/a&gt;, qui n&amp;rsquo;est écrit qu&amp;rsquo;une fois par session et par partage.&lt;/p&gt;&#xA;&lt;p&gt;Les canaux nommés ouverts via &lt;code&gt;IPC$&lt;/code&gt; révèlent les outils d&amp;rsquo;administration à distance et d&amp;rsquo;attaque : &lt;code&gt;svcctl&lt;/code&gt; (création de service, PsExec), &lt;code&gt;atsvc&lt;/code&gt; (tâches planifiées), &lt;code&gt;winreg&lt;/code&gt; (registre distant), &lt;code&gt;spoolss&lt;/code&gt; (PrinterBug), &lt;code&gt;lsarpc&lt;/code&gt;/&lt;code&gt;efsrpc&lt;/code&gt; (PetitPotam), &lt;code&gt;RemCom_*&lt;/code&gt; (Impacket).&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

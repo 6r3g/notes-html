@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1098.007 on NOTES.6R3G.FR</title>
+		<link>/tags/t1098.007/</link>
+		<description>Recent content in T1098.007 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1098.007/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4728 — A member was added to a security-enabled global group</title>
+				<link>/windows/4728/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4728/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4728 est enregistré quand un compte, un groupe ou un ordinateur est ajouté à un groupe de sécurité global. Un groupe global n&amp;rsquo;existe que dans Active Directory : l&amp;rsquo;événement est écrit sur le contrôleur de domaine qui a traité la modification.&lt;/p&gt;&#xA;&lt;p&gt;C&amp;rsquo;est l&amp;rsquo;événement de référence pour surveiller les groupes à privilèges : un ajout dans un groupe d&amp;rsquo;administration donne immédiatement les droits correspondants, à la prochaine ouverture de session du membre.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4732 — A member was added to a security-enabled local group</title>
+				<link>/windows/4732/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4732/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4732 est enregistré quand un compte, un groupe ou un ordinateur est ajouté à un groupe de sécurité local. Les groupes locaux existent à deux endroits : groupes de domaine locaux (et groupes intégrés &lt;code&gt;BUILTIN&lt;/code&gt;) sur les contrôleurs de domaine, et groupes locaux de chaque poste et serveur membre. L&amp;rsquo;événement est donc écrit sur le contrôleur de domaine &lt;strong&gt;ou&lt;/strong&gt; sur la machine elle-même : c&amp;rsquo;est la trace d&amp;rsquo;un ajout au groupe Administrateurs local d&amp;rsquo;un serveur.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4756 — A member was added to a security-enabled universal group</title>
+				<link>/windows/4756/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4756/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4756 est enregistré quand un compte, un groupe ou un ordinateur est ajouté à un groupe de sécurité universel. Les groupes universels sont répliqués dans le catalogue global de la forêt ; les plus sensibles (Enterprise Admins, Schema Admins) sont dans le domaine racine. L&amp;rsquo;événement est écrit sur le contrôleur de domaine qui a traité la modification.&lt;/p&gt;&#xA;&lt;p&gt;C&amp;rsquo;est l&amp;rsquo;événement de référence pour surveiller les groupes à privilèges : un ajout dans un groupe d&amp;rsquo;administration donne immédiatement les droits correspondants, à la prochaine ouverture de session du membre.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

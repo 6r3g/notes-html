@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1134 on NOTES.6R3G.FR</title>
+		<link>/tags/t1134/</link>
+		<description>Recent content in T1134 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1134/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4704 — A user right was assigned</title>
+				<link>/windows/4704/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4704/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4704 est enregistré quand un droit utilisateur (privilège ou droit d&amp;rsquo;ouverture de session) est attribué à un compte ou un groupe, en général par l&amp;rsquo;application d&amp;rsquo;une GPO ou par &lt;code&gt;secpol.msc&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Certains droits valent des droits d&amp;rsquo;administration : &lt;code&gt;SeDebugPrivilege&lt;/code&gt; (lire la mémoire de LSASS), &lt;code&gt;SeBackupPrivilege&lt;/code&gt; et &lt;code&gt;SeRestorePrivilege&lt;/code&gt; (lire et écrire n&amp;rsquo;importe quel fichier), &lt;code&gt;SeTcbPrivilege&lt;/code&gt;, &lt;code&gt;SeLoadDriverPrivilege&lt;/code&gt;, &lt;code&gt;SeImpersonatePrivilege&lt;/code&gt;. Sur un contrôleur de domaine, &lt;code&gt;SeEnableDelegationPrivilege&lt;/code&gt; permet de configurer la délégation sur n&amp;rsquo;importe quel compte.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>5447 — A Windows Filtering Platform filter has been changed</title>
+				<link>/windows/5447/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/5447/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;em&gt;Événement hors du guide Yamato, retenu parce que SigmaHQ le couvre.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;5447 est enregistré chaque fois qu&amp;rsquo;un filtre de la plateforme de filtrage Windows est ajouté ou supprimé pendant le fonctionnement. Les mises à jour de règles de pare-feu par GPO en produisent beaucoup.&lt;/p&gt;&#xA;&lt;p&gt;Deux outils offensifs connus y laissent une signature : &lt;strong&gt;EDRSilencer&lt;/strong&gt; (filtres &lt;code&gt;Custom Outbound Filter&lt;/code&gt; qui bloquent le trafic des agents EDR) et &lt;strong&gt;NoFilter&lt;/strong&gt; (abus de WFP pour obtenir un jeton SYSTEM, filtre &lt;code&gt;RonPolicy&lt;/code&gt;).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>5449 — A Windows Filtering Platform provider context has been changed</title>
+				<link>/windows/5449/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/5449/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;em&gt;Événement hors du guide Yamato, retenu parce que SigmaHQ le couvre.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;5449 est enregistré quand un contexte de fournisseur (provider context) de la plateforme de filtrage Windows est ajouté ou supprimé pendant le fonctionnement. Les contextes servent notamment aux politiques IPsec et aux produits de sécurité.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;NoFilter&lt;/strong&gt; (Deep Instinct, 2023) abuse de WFP et d&amp;rsquo;IPsec pour dupliquer un jeton SYSTEM ; il crée un contexte de fournisseur nommé &lt;code&gt;RonPolicy&lt;/code&gt; par défaut, visible dans 5449, accompagné d&amp;rsquo;un filtre visible dans &lt;a href=&#34;/windows/5447/&#34;&gt;5447&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

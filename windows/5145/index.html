@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5145 — A network share object was checked to see whether client can be granted desired access | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Accès détaillé à un fichier ou un canal nommé d&#39;un partage réseau : PsExec, création de service à distance, coercition d&#39;authentification.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">5145 — A network share object was checked to see whether client can be granted desired access</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/file-share/">#file-share</a></li>
+  <li><a href="/tags/lateral-movement/">#lateral-movement</a></li>
+  <li><a href="/tags/t1021.002/">#T1021.002</a></li>
+  <li><a href="/tags/t1569.002/">#T1569.002</a></li>
+  <li><a href="/tags/t1187/">#T1187</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>5145 est enregistré à chaque vérification d&rsquo;accès à un <strong>fichier ou un canal nommé</strong> à travers un partage réseau, sur le serveur qui héberge le partage. Il est beaucoup plus détaillé (et volumineux) que <a href="/windows/5140/">5140</a>, qui n&rsquo;est écrit qu&rsquo;une fois par session et par partage.</p>
+<p>Les canaux nommés ouverts via <code>IPC$</code> révèlent les outils d&rsquo;administration à distance et d&rsquo;attaque : <code>svcctl</code> (création de service, PsExec), <code>atsvc</code> (tâches planifiées), <code>winreg</code> (registre distant), <code>spoolss</code> (PrinterBug), <code>lsarpc</code>/<code>efsrpc</code> (PetitPotam), <code>RemCom_*</code> (Impacket).</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Object Access</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Detailed File Share (<code>{0CCE9244-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès et échec sur les serveurs sensibles et les contrôleurs de domaine ; échec seul ailleurs si le volume est trop élevé</td></tr>
+<tr><td>Volume</td><td>Très élevé sur les serveurs de fichiers</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9244-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit détaillé des partages</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SubjectUserName</code>, <code>SubjectDomainName</code></td><td>Compte distant</td></tr>
+<tr><td><code>IpAddress</code>, <code>IpPort</code></td><td>Machine cliente</td></tr>
+<tr><td><code>ShareName</code></td><td>Partage (<code>\\*\IPC$</code>, <code>\\*\ADMIN$</code>, <code>\\*\C$</code>…)</td></tr>
+<tr><td><code>ShareLocalPath</code></td><td>Chemin local du partage</td></tr>
+<tr><td><code>RelativeTargetName</code></td><td>Fichier ou canal nommé visé</td></tr>
+<tr><td><code>AccessMask</code>, <code>AccessList</code></td><td>Droits demandés (<code>WriteData</code> pour écrire)</td></tr>
+<tr><td><code>AccessReason</code></td><td>Raison de l&rsquo;accord ou du refus</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Création de service à distance</strong> : <code>RelativeTargetName = svcctl</code> avec <code>WriteData</code>, depuis une machine qui n&rsquo;est pas un serveur d&rsquo;administration.</li>
+<li><strong>Fichiers déposés sur ADMIN$ et C$</strong> : exécutables écrits dans <code>ADMIN$</code> (PsExec, Impacket) ou dans <code>C$\Windows\Temp</code>.</li>
+<li><strong>Coercition d&rsquo;authentification</strong> : <code>spoolss</code>, <code>efsrpc</code>, <code>lsarpc</code> ouverts sur un contrôleur de domaine par un compte inattendu (PrinterBug, PetitPotam).</li>
+<li><strong>Canaux nommés d&rsquo;outils</strong> : <code>RemCom_stdin</code>, <code>PSEXESVC</code>, <code>csexec</code>, et premiers accès à un canal jamais vu sur la machine.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 5145</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1021/002/" target="_blank" rel="noopener">T1021.002</a> SMB/Windows Admin Shares</td><td>Accès à <code>ADMIN$</code>, <code>C$</code>, <code>IPC$</code></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1569/002/" target="_blank" rel="noopener">T1569.002</a> Service Execution</td><td>Canal <code>svcctl</code> en écriture</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1053/005/" target="_blank" rel="noopener">T1053.005</a> Scheduled Task</td><td>Canal <code>atsvc</code></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1187/" target="_blank" rel="noopener">T1187</a> Forced Authentication</td><td>Canaux <code>spoolss</code>, <code>efsrpc</code>, <code>lsarpc</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">5145</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-1</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">User</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">SubjectUserName</span><span class="p">;</span> <span class="n">Ip</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">IpAddress</span><span class="p">;</span> <span class="n">Share</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">ShareName</span><span class="p">;</span> <span class="n">Target</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">RelativeTargetName</span><span class="p">;</span> <span class="n">Access</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">AccessList</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="py">Share</span> <span class="o">-like</span> <span class="s1">&#39;*IPC$&#39;</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="py">Target</span> <span class="n">-in</span> <span class="s1">&#39;svcctl&#39;</span><span class="p">,</span> <span class="s1">&#39;atsvc&#39;</span><span class="p">,</span> <span class="s1">&#39;winreg&#39;</span><span class="p">,</span> <span class="s1">&#39;spoolss&#39;</span><span class="p">,</span> <span class="s1">&#39;efsrpc&#39;</span><span class="p">,</span> <span class="s1">&#39;lsarpc&#39;</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Format-Table</span> <span class="n">-AutoSize</span></span></span></code></pre></div>
+<figcaption>Canaux nommés ouverts en écriture via IPC$</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><p><code>ShareName</code>, <code>RelativeTargetName</code> et <code>AccessList</code> sont des colonnes de <code>SecurityEvent</code>.</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">5145</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> ShareName <span class="k">endswith</span> <span class="s">&#34;IPC$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> RelativeTargetName <span class="k">in~</span> (<span class="s">&#34;svcctl&#34;</span>, <span class="s">&#34;atsvc&#34;</span>, <span class="s">&#34;winreg&#34;</span>, <span class="s">&#34;spoolss&#34;</span>, <span class="s">&#34;efsrpc&#34;</span>, <span class="s">&#34;lsarpc&#34;</span>, <span class="s">&#34;PSEXESVC&#34;</span>)
+</span></span><span class="line"><span class="cl">    <span class="k">or</span> RelativeTargetName <span class="k">startswith</span> <span class="s">&#34;RemCom_&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> SubjectUserName <span class="o">!</span><span class="k">endswith</span> <span class="s">&#34;$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Nombre <span class="o">=</span> <span class="nf">count</span>(), Canaux <span class="o">=</span> <span class="nf">make_set</span>(RelativeTargetName) <span class="k">by</span> Computer, SubjectUserName, IpAddress, <span class="nf">bin</span>(TimeGenerated, <span class="m">1h</span>)
+</span></span></code></pre></div>
+<figcaption>Canaux nommés d&#39;administration et de coercition</figcaption>
+</figure><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">5145</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> ShareName <span class="k">matches</span> <span class="k">regex</span> <span class="s">@&#34;(?i)\\(ADMIN|C)\$$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> AccessList <span class="k">has</span> <span class="s">&#34;%%4417&#34;</span>   <span class="c1">// WriteData</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> RelativeTargetName <span class="k">matches</span> <span class="k">regex</span> <span class="s">@&#34;(?i)\.(exe|dll|ps1|bat|vbs)$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, SubjectUserName, IpAddress, ShareName, RelativeTargetName
+</span></span></code></pre></div>
+<figcaption>Exécutables écrits sur les partages d&#39;administration</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;5145&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.ShareName</span> <span class="k">endswith</span> <span class="s">&#39;IPC$&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.RelativeTargetName</span> <span class="k">in~</span> [<span class="s">&#39;svcctl&#39;</span>, <span class="s">&#39;atsvc&#39;</span>, <span class="s">&#39;winreg&#39;</span>, <span class="s">&#39;spoolss&#39;</span>, <span class="s">&#39;efsrpc&#39;</span>, <span class="s">&#39;lsarpc&#39;</span>, <span class="s">&#39;PSEXESVC&#39;</span>] <span class="k">or</span> <span class="na">action.properties.RelativeTargetName</span> <span class="k">startswith</span> <span class="s">&#39;RemCom_&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">not</span> <span class="na">action.properties.SubjectUserName</span> <span class="k">endswith</span> <span class="s">&#39;$&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Nombre <span class="o">=</span> <span class="nf">count</span>(), Canaux <span class="o">=</span> <span class="nf">make_set</span>(<span class="na">action.properties.RelativeTargetName</span>) <span class="k">by</span> <span class="na">host.hostname</span>, <span class="na">action.properties.SubjectUserName</span>, <span class="na">action.properties.IpAddress</span>, <span class="nf">bin</span>(timestamp, <span class="m">1h</span>)
+</span></span></code></pre></div>
+<figcaption>Canaux nommés d&#39;administration et de coercition</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règles SigmaHQ qui utilisent 5145 (20) :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules-emerging-threats/2021/Exploits/CVE-2021-1675/win_security_exploit_cve_2021_1675_printspooler_security.yml" target="_blank" rel="noopener">CVE-2021-1675 Print Spooler Exploitation IPC Access</a></td><td>critical</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules-emerging-threats/2022/Malware/BlueSky-Ransomware/win_security_malware_bluesky_ransomware_files_indicators.yml" target="_blank" rel="noopener">BlueSky Ransomware Artefacts</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_dcom_iertutil_dll_hijack.yml" target="_blank" rel="noopener">DCOM InternetExplorer.Application Iertutil DLL Hijack - Security</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_lm_namedpipe.yml" target="_blank" rel="noopener">First Time Seen Remote Named Pipe</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_impacket_psexec.yml" target="_blank" rel="noopener">Impacket PsExec Execution</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_gpo_scheduledtasks.yml" target="_blank" rel="noopener">Persistence and Execution at Scale via GPO Scheduled Task</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_impacket_secretdump.yml" target="_blank" rel="noopener">Possible Impacket SecretDump Remote Activity</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_petitpotam_network_share.yml" target="_blank" rel="noopener">Possible PetitPotam Coerce Authentication Attempt</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_protected_storage_service_access.yml" target="_blank" rel="noopener">Protected Storage Service Access</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_smb_file_creation_admin_shares.yml" target="_blank" rel="noopener">SMB Create Remote File Admin Share</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_psexec.yml" target="_blank" rel="noopener">Suspicious PsExec Execution</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_wmiprvse_wbemcomn_dll_hijack.yml" target="_blank" rel="noopener">T1047 Wmiprvse Wbemcomn DLL Hijack</a></td><td>high</td></tr>
+<tr><td>… et 8 autres</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Remote Service Activity via SVCCTL Named Pipe</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">586a8d6b-6bfe-4ad9-9d78-888cd2fe50c3</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">Detects remote service activity via remote access to the svcctl named pipe</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://web.archive.org/web/20230329155141/https://blog.menasec.net/2019/03/threat-hunting-26-remote-windows.html</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">author</span><span class="p">:</span><span class="w"> </span><span class="l">Samir Bousseaden</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="ld">2019-04-03</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">modified</span><span class="p">:</span><span class="w"> </span><span class="ld">2024-08-01</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.lateral-movement</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.persistence</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.t1021.002</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">definition</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;The advanced audit policy setting &#34;Object Access &gt; Audit Detailed File Share&#34; must be configured for Success/Failure&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">5145</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">ShareName</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;\\\\\*\\IPC$&#39;</span><span class="w"> </span><span class="c"># looking for the string \\*\IPC$</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">RelativeTargetName</span><span class="p">:</span><span class="w"> </span><span class="l">svcctl</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">AccessList|contains</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;WriteData&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Unknown</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">medium</span></span></span></code></pre></div>
+<figcaption>Remote Service Activity via SVCCTL Named Pipe</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">5145</span> ShareName<span class="o">=</span><span class="s">&#34;*IPC$&#34;</span>
+</span></span><span class="line"><span class="cl">    RelativeTargetName <span class="k">IN</span> (<span class="s">&#34;svcctl&#34;</span>, <span class="s">&#34;atsvc&#34;</span>, <span class="s">&#34;winreg&#34;</span>, <span class="s">&#34;spoolss&#34;</span>, <span class="s">&#34;efsrpc&#34;</span>, <span class="s">&#34;lsarpc&#34;</span>, <span class="s">&#34;PSEXESVC&#34;</span>, <span class="s">&#34;RemCom_*&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">NOT</span> <span class="nf">match</span>(SubjectUserName, <span class="s">&#34;\$$&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> count <span class="nf">values</span>(RelativeTargetName) <span class="k">as</span> canaux <span class="k">by</span> host, SubjectUserName, IpAddress
+</span></span></code></pre></div>
+<figcaption>Canaux nommés d&#39;administration et de coercition</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Le volume est considérable : beaucoup d&rsquo;organisations ne collectent 5145 que pour <code>IPC$</code>, <code>ADMIN$</code> et <code>C$</code>, ou seulement en échec.</li>
+<li>Les outils d&rsquo;administration (SCCM, Endpoint Central, scanners de vulnérabilités, sauvegarde) ouvrent <code>svcctl</code> et <code>winreg</code> en permanence depuis des serveurs connus.</li>
+<li>Les comptes machine ouvrent <code>lsarpc</code> et <code>samr</code> sur les contrôleurs de domaine en fonctionnement normal.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/5140/">5140</a> — accès à un partage (une fois par session)</li>
+<li><a href="/windows/4624/">4624</a> — ouverture de session réseau de type 3</li>
+<li><a href="/windows/4697/">4697</a> — service installé</li>
+<li><a href="/windows/4698/">4698</a> — tâche planifiée créée</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-5145" target="_blank" rel="noopener">Microsoft Learn — 5145: A network share object was checked to see whether client can be granted desired access</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_svcctl_remote_service.yml" target="_blank" rel="noopener">SigmaHQ — win_security_svcctl_remote_service.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

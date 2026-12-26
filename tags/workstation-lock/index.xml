@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Workstation-Lock on NOTES.6R3G.FR</title>
+		<link>/tags/workstation-lock/</link>
+		<description>Recent content in Workstation-Lock on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/workstation-lock/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4800 — The workstation was locked</title>
+				<link>/windows/4800/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4800/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4800 est enregistré quand une session interactive est verrouillée : Win+L, Ctrl+Alt+Suppr puis « Verrouiller », délai d&amp;rsquo;inactivité, ou verrouillage imposé par une stratégie. Le déverrouillage produit 4801 ; l&amp;rsquo;écran de veille, 4802 (démarrage) et 4803 (arrêt).&lt;/p&gt;&#xA;&lt;p&gt;L&amp;rsquo;événement ne révèle pas d&amp;rsquo;attaque à lui seul. Il sert à savoir &lt;strong&gt;si l&amp;rsquo;utilisateur était devant son poste&lt;/strong&gt; : une action menée pendant que la session est verrouillée ne vient pas de lui au clavier.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>docker | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Cheats navi : docker.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">docker</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/docker/">#docker</a></li>
+</ul>
+<div class="content">
+  <aside class="note note-info" role="note">
+<p class="note-label"><strong>Info:</strong></p>
+<p>Note générée depuis <a href="https://github.com/6r3g/cheats/blob/main/docker.cheat" target="_blank" rel="noopener"><code>docker.cheat</code></a>, le cheat navi qui fait référence : modifiez le cheat, pas cette note.</p>
+</aside><h2 id="useful-command-lines">Useful command lines<a class="pil" href="#useful-command-lines" aria-label="Link to this section">§</a></h2><p>Remove an image</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> image rm <span class="nv">&lt;image_id&gt;</span>
+</span></span></code></pre></div><p>Delete an image from the local image store</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> rmi <span class="nv">&lt;image_id&gt;</span>
+</span></span></code></pre></div><p>Clean none/dangling images</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> rmi <span class="o">$(</span><span class="nf">docker</span> images <span class="l">--filter</span> <span class="s2">&#34;dangling=true&#34;</span> <span class="l">-q</span> <span class="l">--no-trunc</span><span class="o">)</span>
+</span></span></code></pre></div><p>Force clean none/dangling images</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> rmi <span class="o">$(</span><span class="nf">docker</span> images <span class="l">--filter</span> <span class="s2">&#34;dangling=true&#34;</span> <span class="l">-q</span> <span class="l">--no-trunc</span><span class="o">)</span> <span class="l">-f</span>
+</span></span></code></pre></div><p>List all images that are locally stored with the Docker engine</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> images
+</span></span></code></pre></div><p>Build an image from the Dockerfile in the current directory and tag the image</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> build <span class="l">-t</span> <span class="nv">&lt;image&gt;</span>:<span class="nv">&lt;version&gt;</span> .
+</span></span></code></pre></div><p>Pull an image from a registry</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> pull <span class="nv">&lt;image&gt;</span>:<span class="nv">&lt;version&gt;</span>
+</span></span></code></pre></div><p>Stop a running container through SIGTERM</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> stop <span class="nv">&lt;container_id&gt;</span>
+</span></span></code></pre></div><p>Stop a running container through SIGKILL</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> kill <span class="nv">&lt;container_id&gt;</span>
+</span></span></code></pre></div><p>List the networks</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> network ls
+</span></span></code></pre></div><p>List the running containers</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> ps
+</span></span></code></pre></div><p>Delete all running and stopped containers</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> rm <span class="l">-f</span> <span class="o">$(</span><span class="nf">docker</span> ps <span class="l">-aq</span><span class="o">)</span>
+</span></span></code></pre></div><p>Delete all exited containers</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> rm <span class="o">$(</span><span class="nf">docker</span> ps <span class="l">-q</span> <span class="l">--filter</span> status=exited<span class="o">)</span>
+</span></span></code></pre></div><p>Create a new bash process inside the container and connect it to the terminal</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> exec <span class="l">-it</span> <span class="nv">&lt;container_id&gt;</span> bash
+</span></span></code></pre></div><p>Print the last lines of a container&rsquo;s logs</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> logs <span class="l">--tail</span> 100 <span class="nv">&lt;container_id&gt;</span> <span class="o">|</span> <span class="nf">less</span>
+</span></span></code></pre></div><p>Print the last lines of a container&rsquo;s logs and following its logs</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> logs <span class="l">--tail</span> 100 <span class="nv">&lt;container_id&gt;</span> <span class="l">-f</span>
+</span></span></code></pre></div><p>Create new network</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">docker</span> network create <span class="nv">&lt;network_name&gt;</span>
+</span></span></code></pre></div><h2 id="variables">Variables<a class="pil" href="#variables" aria-label="Link to this section">§</a></h2><p>Les <code>&lt;variables&gt;</code> sont à remplacer par une valeur ; navi propose les valeurs données par les commandes de la section « Variables ».</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Variable</th><th>Valeurs proposées par</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&lt;image_id&gt;</code></td><td><code>docker images</code></td></tr>
+<tr><td><code>&lt;container_id&gt;</code></td><td><code>docker ps</code></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

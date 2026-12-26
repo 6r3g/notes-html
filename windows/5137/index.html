@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5137 — A directory service object was created | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Création d&#39;un objet Active Directory : dMSA (BadSuccessor), enregistrement DNS, GPO, ordinateur créé par LDAP.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">5137 — A directory service object was created</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/ds-changes/">#ds-changes</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1136.002/">#T1136.002</a></li>
+  <li><a href="/tags/t1557/">#T1557</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>5137 est enregistré sur le contrôleur de domaine à la création d&rsquo;un objet dans l&rsquo;annuaire, si la SACL du conteneur audite la création d&rsquo;enfants. Il complète les événements de gestion des comptes, qui ne couvrent ni les GPO, ni les enregistrements DNS intégrés à l&rsquo;annuaire, ni les nouveaux types d&rsquo;objets.</p>
+<p>Deux usages offensifs récents : la création d&rsquo;un <strong>compte de service géré délégué</strong> (dMSA, Windows Server 2025) pour l&rsquo;attaque <em>BadSuccessor</em>, et la création d&rsquo;<strong>enregistrements DNS</strong> forgés pour forcer des authentifications Kerberos (contrainte par SPN usurpé).</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>DS Access</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Directory Service Changes (<code>{0CCE923C-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Prérequis</td><td>SACL d&rsquo;audit de création d&rsquo;objets enfants sur les conteneurs surveillés</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès, sur les contrôleurs de domaine</td></tr>
+<tr><td>Volume</td><td>Faible à moyen</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE923C-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des modifications de l&#39;annuaire</figcaption>
+</figure><p>Cet événement n&rsquo;est produit que pour les objets dont la <strong>SACL</strong> (liste de contrôle d&rsquo;accès système) demande l&rsquo;audit de l&rsquo;opération : activer la sous-catégorie ne suffit pas, il faut aussi poser des entrées d&rsquo;audit sur les objets à surveiller, de préférence par stratégie de groupe.</p>
+<h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SubjectUserName</code>, <code>SubjectLogonId</code></td><td>Auteur de la création</td></tr>
+<tr><td><code>ObjectDN</code>, <code>ObjectGUID</code></td><td>Objet créé</td></tr>
+<tr><td><code>ObjectClass</code></td><td>Classe (<code>msDS-DelegatedManagedServiceAccount</code>, <code>dnsNode</code>, <code>groupPolicyContainer</code>, <code>computer</code>…)</td></tr>
+<tr><td><code>DSName</code>, <code>DSType</code></td><td>Partition de l&rsquo;annuaire</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>dMSA</strong> : <code>ObjectClass = msDS-DelegatedManagedServiceAccount</code> créé par un compte qui n&rsquo;est pas un administrateur ; un droit de création d&rsquo;objets sur une seule OU suffit pour BadSuccessor.</li>
+<li><strong>Enregistrements DNS</strong> : <code>dnsNode</code> créé par un compte utilisateur, en particulier avec un nom contenant une structure sérialisée (<code>…UWhRCA…BAAAA</code>).</li>
+<li><strong>GPO</strong> : <code>groupPolicyContainer</code> créé hors des administrateurs de stratégie.</li>
+<li><strong>Approbations</strong> : <code>trustedDomain</code> créé (voir aussi 4706).</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 5137</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1098/" target="_blank" rel="noopener">T1098</a> Account Manipulation</td><td>dMSA lié à un compte privilégié (BadSuccessor)</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1557/" target="_blank" rel="noopener">T1557</a> Adversary-in-the-Middle</td><td>Enregistrement DNS forgé pour forcer une authentification</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1136/002/" target="_blank" rel="noopener">T1136.002</a> Domain Account</td><td>Objet ordinateur ou service créé par LDAP</td></tr>
+</tbody>
+</table>
+</div>
+<p><em>BadSuccessor</em> (Akamai, 2025) : sur un domaine qui contient au moins un contrôleur Windows Server 2025, un utilisateur qui peut créer des objets dans une OU crée un dMSA, renseigne <code>msDS-ManagedAccountPrecededByLink</code> avec le nom d&rsquo;un administrateur, et obtient un ticket qui porte les privilèges de celui-ci. La modification du lien apparaît dans <a href="/windows/5136/">5136</a>.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">5137</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-7</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">By</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">SubjectUserName</span><span class="p">;</span> <span class="n">Class</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">ObjectClass</span><span class="p">;</span> <span class="n">Object</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">ObjectDN</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="py">Class</span> <span class="n">-in</span> <span class="s1">&#39;msDS-DelegatedManagedServiceAccount&#39;</span><span class="p">,</span> <span class="s1">&#39;dnsNode&#39;</span><span class="p">,</span> <span class="s1">&#39;groupPolicyContainer&#39;</span><span class="p">,</span> <span class="s1">&#39;trustedDomain&#39;</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Format-Table</span> <span class="n">-AutoSize</span></span></span></code></pre></div>
+<figcaption>Objets créés par classe</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">5137</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Classe <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;ObjectClass&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData),
+</span></span><span class="line"><span class="cl">         Objet <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;ObjectDN&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Classe <span class="k">in</span> (<span class="s">&#34;msDS-DelegatedManagedServiceAccount&#34;</span>, <span class="s">&#34;dnsNode&#34;</span>, <span class="s">&#34;groupPolicyContainer&#34;</span>, <span class="s">&#34;trustedDomain&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> SubjectUserName <span class="o">!</span><span class="k">endswith</span> <span class="s">&#34;$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, SubjectUserName, Classe, Objet
+</span></span></code></pre></div>
+<figcaption>Création de dMSA, d&#39;enregistrements DNS et de GPO</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;5137&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.ObjectClass</span> <span class="k">in</span> [<span class="s">&#39;msDS-DelegatedManagedServiceAccount&#39;</span>, <span class="s">&#39;dnsNode&#39;</span>, <span class="s">&#39;groupPolicyContainer&#39;</span>, <span class="s">&#39;trustedDomain&#39;</span>]
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">not</span> <span class="na">action.properties.SubjectUserName</span> <span class="k">endswith</span> <span class="s">&#39;$&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">select</span> timestamp, <span class="na">host.hostname</span>, <span class="na">action.properties.SubjectUserName</span>, <span class="na">action.properties.ObjectClass</span>, <span class="na">action.properties.ObjectDN</span>
+</span></span></code></pre></div>
+<figcaption>Création de dMSA, d&#39;enregistrements DNS et de GPO</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règles SigmaHQ qui utilisent 5137 (2) :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_kerberos_coercion_via_dns_object.yml" target="_blank" rel="noopener">Potential Kerberos Coercion by Spoofing SPNs via DNS Manipulation</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules-placeholder/windows/builtin/security/win_security_msds_dmsa_object_creation.yml" target="_blank" rel="noopener">New MsDS-DelegatedManagedServiceAccount (DMSA) Object Created</a></td><td>medium</td></tr>
+</tbody>
+</table>
+</div>
+<p>La règle SigmaHQ sur les dMSA est dans <code>rules-placeholder</code> (liste des administrateurs à fournir). Version autonome :</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Delegated managed service account created by an unexpected account</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">07b5df9a-bc5e-5dda-9f44-040026117a35</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">A dMSA object was created by an account that is not a known administrator (BadSuccessor precondition).</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">https://www.akamai.com/blog/security-research/abusing-dmsa-for-privilege-escalation-in-active-directory</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.privilege-escalation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.t1098</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">5137</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">ObjectClass</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;msDS-DelegatedManagedServiceAccount&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_main_admins</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">SubjectUserName|startswith</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;adm-&#39;</span><span class="w">   </span><span class="c"># adapter à votre convention</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection and not 1 of filter_main_*</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Administrators deploying dMSA</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>Création d&#39;un dMSA hors administrateurs</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">5137</span>
+</span></span><span class="line"><span class="cl">    ObjectClass <span class="k">IN</span> (<span class="s">&#34;msDS-DelegatedManagedServiceAccount&#34;</span>, <span class="s">&#34;dnsNode&#34;</span>, <span class="s">&#34;groupPolicyContainer&#34;</span>, <span class="s">&#34;trustedDomain&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">table</span> _time, host, SubjectUserName, ObjectClass, ObjectDN
+</span></span></code></pre></div>
+<figcaption>Création de dMSA, d&#39;enregistrements DNS et de GPO</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Les mises à jour DNS dynamiques sécurisées créent des <code>dnsNode</code> au nom des comptes machine : excluez les auteurs en <code>$</code>.</li>
+<li>Les administrateurs créent des GPO et des objets au quotidien.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/5136/">5136</a> — objet de l&rsquo;annuaire modifié</li>
+<li><a href="/windows/4741/">4741</a> — compte d&rsquo;ordinateur créé</li>
+<li><a href="/windows/4706/">4706</a> — approbation créée</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-5137" target="_blank" rel="noopener">Microsoft Learn — 5137: A directory service object was created</a></li>
+<li><a href="https://www.akamai.com/blog/security-research/abusing-dmsa-for-privilege-escalation-in-active-directory" target="_blank" rel="noopener">Akamai — BadSuccessor: Abusing dMSA to Escalate Privileges in Active Directory</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

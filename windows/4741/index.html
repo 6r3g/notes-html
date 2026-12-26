@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4741 — A computer account was created | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Compte d&#39;ordinateur créé dans le domaine : jonction légitime, ou compte créé par un utilisateur (MachineAccountQuota) pour une attaque.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4741 — A computer account was created</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/account-management/">#account-management</a></li>
+  <li><a href="/tags/active-directory/">#active-directory</a></li>
+  <li><a href="/tags/t1136.002/">#T1136.002</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1649/">#T1649</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4741 est enregistré sur le contrôleur de domaine à la création d&rsquo;un compte d&rsquo;ordinateur, lors d&rsquo;une jonction au domaine ou d&rsquo;une création manuelle dans l&rsquo;annuaire.</p>
+<p>Par défaut, <strong>tout utilisateur authentifié peut créer jusqu&rsquo;à dix comptes d&rsquo;ordinateur</strong> (attribut <code>ms-DS-MachineAccountQuota</code>). Beaucoup d&rsquo;attaques reposent sur ce droit : délégation contrainte basée sur les ressources (RBCD), noPac (CVE-2021-42278/42287), Certifried (CVE-2022-26923), Certighost (CVE-2026-54121). L&rsquo;auteur de la création est donc l&rsquo;élément clé de l&rsquo;événement.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Account Management</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Computer Account Management (<code>{0CCE9236-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès et échec, sur les contrôleurs de domaine</td></tr>
+<tr><td>Volume</td><td>Faible</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9236-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit de la gestion des comptes d&#39;ordinateur</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SubjectUserName</code>, <code>SubjectDomainName</code></td><td>Compte qui a créé l&rsquo;ordinateur</td></tr>
+<tr><td><code>TargetUserName</code>, <code>TargetSid</code></td><td>Compte d&rsquo;ordinateur créé (se termine par <code>$</code>)</td></tr>
+<tr><td><code>DnsHostName</code></td><td>Nom DNS déclaré ; un nom égal à celui d&rsquo;un contrôleur de domaine signe Certifried</td></tr>
+<tr><td><code>ServicePrincipalNames</code></td><td>SPN déclarés à la création</td></tr>
+<tr><td><code>UserAccountControl</code></td><td>Options du compte (<code>%%2087</code> station de travail, <code>%%2093</code> délégation non contrainte)</td></tr>
+<tr><td><code>AllowedToDelegateTo</code></td><td>Délégation contrainte configurée</td></tr>
+</tbody>
+</table>
+</div>
+<p>Le champ <code>UserAccountControl</code> contient des codes <code>%%20xx</code> que Windows traduit à l&rsquo;affichage mais que le SIEM garde bruts. Les codes <code>%%2081</code> à <code>%%2099</code> signalent une option activée, <code>%%2049</code> à <code>%%2067</code> une option retirée ; <code>-</code> signifie que les options n&rsquo;ont pas changé.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Code</th><th>Option</th><th>Libellé de la requête SOL</th></tr>
+</thead>
+<tbody>
+<tr><td><code>%%2048</code></td><td>Account Enabled</td><td><code>AccountEnabled</code></td></tr>
+<tr><td><code>%%2080</code></td><td>Account Disabled</td><td><code>AccountDisabled</code></td></tr>
+<tr><td><code>%%2058</code></td><td>Account Unlocked</td><td><code>AccountUnlocked</code></td></tr>
+<tr><td><code>%%2090</code></td><td>Account Locked</td><td><code>AccountLocked</code></td></tr>
+<tr><td><code>%%2081</code></td><td>Home Directory Required activé</td><td><code>on:HomeDirectoryRequired</code></td></tr>
+<tr><td><code>%%2049</code></td><td>Home Directory Required retiré</td><td><code>off:HomeDirectoryRequired</code></td></tr>
+<tr><td><code>%%2082</code></td><td>Password Not Required activé</td><td><code>on:PasswordNotRequired</code></td></tr>
+<tr><td><code>%%2050</code></td><td>Password Not Required retiré</td><td><code>off:PasswordNotRequired</code></td></tr>
+<tr><td><code>%%2083</code></td><td>Temp Duplicate Account activé</td><td><code>on:TempDuplicateAccount</code></td></tr>
+<tr><td><code>%%2051</code></td><td>Temp Duplicate Account retiré</td><td><code>off:TempDuplicateAccount</code></td></tr>
+<tr><td><code>%%2084</code></td><td>Normal Account activé</td><td><code>on:NormalAccount</code></td></tr>
+<tr><td><code>%%2052</code></td><td>Normal Account retiré</td><td><code>off:NormalAccount</code></td></tr>
+<tr><td><code>%%2085</code></td><td>MNS Logon Account activé</td><td><code>on:MNSLogonAccount</code></td></tr>
+<tr><td><code>%%2053</code></td><td>MNS Logon Account retiré</td><td><code>off:MNSLogonAccount</code></td></tr>
+<tr><td><code>%%2086</code></td><td>Interdomain Trust Account activé</td><td><code>on:InterdomainTrustAccount</code></td></tr>
+<tr><td><code>%%2054</code></td><td>Interdomain Trust Account retiré</td><td><code>off:InterdomainTrustAccount</code></td></tr>
+<tr><td><code>%%2087</code></td><td>Workstation Trust Account activé</td><td><code>on:WorkstationTrustAccount</code></td></tr>
+<tr><td><code>%%2055</code></td><td>Workstation Trust Account retiré</td><td><code>off:WorkstationTrustAccount</code></td></tr>
+<tr><td><code>%%2088</code></td><td>Server Trust Account activé</td><td><code>on:ServerTrustAccount</code></td></tr>
+<tr><td><code>%%2056</code></td><td>Server Trust Account retiré</td><td><code>off:ServerTrustAccount</code></td></tr>
+<tr><td><code>%%2089</code></td><td>Don&rsquo;t Expire Password activé</td><td><code>on:DontExpirePassword</code></td></tr>
+<tr><td><code>%%2057</code></td><td>Don&rsquo;t Expire Password retiré</td><td><code>off:DontExpirePassword</code></td></tr>
+<tr><td><code>%%2091</code></td><td>Encrypted Text Password Allowed activé</td><td><code>on:EncryptedTextPasswordAllowed</code></td></tr>
+<tr><td><code>%%2059</code></td><td>Encrypted Text Password Allowed retiré</td><td><code>off:EncryptedTextPasswordAllowed</code></td></tr>
+<tr><td><code>%%2092</code></td><td>Smartcard Required activé</td><td><code>on:SmartcardRequired</code></td></tr>
+<tr><td><code>%%2060</code></td><td>Smartcard Required retiré</td><td><code>off:SmartcardRequired</code></td></tr>
+<tr><td><code>%%2093</code></td><td>Trusted For Delegation activé</td><td><code>on:TrustedForDelegation</code></td></tr>
+<tr><td><code>%%2061</code></td><td>Trusted For Delegation retiré</td><td><code>off:TrustedForDelegation</code></td></tr>
+<tr><td><code>%%2094</code></td><td>Not Delegated activé</td><td><code>on:NotDelegated</code></td></tr>
+<tr><td><code>%%2062</code></td><td>Not Delegated retiré</td><td><code>off:NotDelegated</code></td></tr>
+<tr><td><code>%%2095</code></td><td>Use DES Key Only activé</td><td><code>on:UseDESKeyOnly</code></td></tr>
+<tr><td><code>%%2063</code></td><td>Use DES Key Only retiré</td><td><code>off:UseDESKeyOnly</code></td></tr>
+<tr><td><code>%%2096</code></td><td>Don&rsquo;t Require Preauth activé</td><td><code>on:DontRequirePreauth</code></td></tr>
+<tr><td><code>%%2064</code></td><td>Don&rsquo;t Require Preauth retiré</td><td><code>off:DontRequirePreauth</code></td></tr>
+<tr><td><code>%%2097</code></td><td>Password Expired activé</td><td><code>on:PasswordExpired</code></td></tr>
+<tr><td><code>%%2065</code></td><td>Password Expired retiré</td><td><code>off:PasswordExpired</code></td></tr>
+<tr><td><code>%%2098</code></td><td>Trusted To Authenticate For Delegation activé</td><td><code>on:TrustedToAuthForDelegation</code></td></tr>
+<tr><td><code>%%2066</code></td><td>Trusted To Authenticate For Delegation retiré</td><td><code>off:TrustedToAuthForDelegation</code></td></tr>
+<tr><td><code>%%2099</code></td><td>Exclude Authorization Information activé</td><td><code>on:ExcludeAuthorizationInformation</code></td></tr>
+<tr><td><code>%%2067</code></td><td>Exclude Authorization Information retiré</td><td><code>off:ExcludeAuthorizationInformation</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Création par un utilisateur standard</strong> : l&rsquo;auteur n&rsquo;est ni un administrateur, ni le compte de jonction prévu ; c&rsquo;est l&rsquo;usage du quota par défaut.</li>
+<li><strong>Noms inhabituels</strong> : comptes qui ne respectent pas la convention de nommage du parc, ou au préfixe connu d&rsquo;un outil (<code>GHOST*</code> pour Certighost).</li>
+<li><strong>DnsHostName d&rsquo;un contrôleur de domaine</strong> : compte créé ou modifié pour porter le nom DNS d&rsquo;un DC, avant une demande de certificat.</li>
+<li><strong>Délégation</strong> : compte créé directement avec la délégation non contrainte ou contrainte.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4741</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1136/002/" target="_blank" rel="noopener">T1136.002</a> Domain Account</td><td>Compte d&rsquo;ordinateur créé grâce au quota par défaut</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1098/" target="_blank" rel="noopener">T1098</a> Account Manipulation</td><td>Compte servant de pivot pour la délégation basée sur les ressources</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1649/" target="_blank" rel="noopener">T1649</a> Steal or Forge Authentication Certificates</td><td>Compte utilisé pour obtenir un certificat au nom d&rsquo;un DC (Certifried, Certighost)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Impacket (<code>addcomputer.py</code>), PowerMad et Rubeus créent ces comptes en quelques secondes. La meilleure protection reste de mettre <code>ms-DS-MachineAccountQuota</code> à <code>0</code> et de déléguer la jonction à un groupe dédié ; l&rsquo;événement sert alors à vérifier que seuls ces comptes créent des ordinateurs.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4741</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-30</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">Computer</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">TargetUserName</span><span class="p">;</span> <span class="n">By</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">SubjectUserName</span><span class="p">;</span> <span class="n">Dns</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">DnsHostName</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Format-Table</span> <span class="n">-AutoSize</span></span></span></code></pre></div>
+<figcaption>Comptes d&#39;ordinateur créés et leurs auteurs</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">let</span> joiners <span class="o">=</span> <span class="nf">dynamic</span>([<span class="s">&#34;svc-join&#34;</span>, <span class="s">&#34;adm-&#34;</span>]);   <span class="c1">// comptes de jonction et préfixe des administrateurs</span>
+</span></span><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">30d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4741</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="nf">not</span>(SubjectUserName <span class="k">has_any</span> (joiners)) <span class="k">and</span> SubjectUserName <span class="o">!</span><span class="k">endswith</span> <span class="s">&#34;$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Dns <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;DnsHostName&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, Cree <span class="o">=</span> TargetUserName, Dns, Auteur <span class="o">=</span> SubjectUserName
+</span></span></code></pre></div>
+<figcaption>Comptes d&#39;ordinateur créés par des comptes non administrateurs</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">30d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4741&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">not</span> <span class="na">action.properties.SubjectUserName</span> <span class="k">startswith~</span> <span class="s">&#39;adm-&#39;</span> <span class="k">and</span> <span class="na">action.properties.SubjectUserName</span> <span class="o">!=</span> <span class="s">&#39;svc-join&#39;</span>   <span class="c1">// adapter</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">not</span> <span class="na">action.properties.SubjectUserName</span> <span class="k">endswith</span> <span class="s">&#39;$&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">select</span> timestamp, <span class="na">host.hostname</span>, <span class="na">action.properties.TargetUserName</span>, <span class="na">action.properties.DnsHostName</span>, <span class="na">action.properties.SubjectUserName</span>
+</span></span></code></pre></div>
+<figcaption>Comptes d&#39;ordinateur créés par des comptes non administrateurs</figcaption>
+</figure><p>La requête suivante remplace les codes <code>%%20xx</code> de <code>UserAccountControl</code> par le nom anglais de l&rsquo;option (<code>on:</code> activée, <code>off:</code> retirée) ; la table des codes est dans la section Champs clés.</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="k">in</span> [<span class="s">&#39;4720&#39;</span>, <span class="s">&#39;4738&#39;</span>, <span class="s">&#39;4741&#39;</span>, <span class="s">&#39;4742&#39;</span>]
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.UserAccountControl</span> <span class="o">!=</span> <span class="s">&#39;-&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="na">action.properties.UserAccountControl</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2048&#39;</span>, <span class="s">&#39;AccountEnabled&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2049&#39;</span>, <span class="s">&#39;off:HomeDirectoryRequired&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2050&#39;</span>, <span class="s">&#39;off:PasswordNotRequired&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2051&#39;</span>, <span class="s">&#39;off:TempDuplicateAccount&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2052&#39;</span>, <span class="s">&#39;off:NormalAccount&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2053&#39;</span>, <span class="s">&#39;off:MNSLogonAccount&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2054&#39;</span>, <span class="s">&#39;off:InterdomainTrustAccount&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2055&#39;</span>, <span class="s">&#39;off:WorkstationTrustAccount&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2056&#39;</span>, <span class="s">&#39;off:ServerTrustAccount&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2057&#39;</span>, <span class="s">&#39;off:DontExpirePassword&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2058&#39;</span>, <span class="s">&#39;AccountUnlocked&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2059&#39;</span>, <span class="s">&#39;off:EncryptedTextPasswordAllowed&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2060&#39;</span>, <span class="s">&#39;off:SmartcardRequired&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2061&#39;</span>, <span class="s">&#39;off:TrustedForDelegation&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2062&#39;</span>, <span class="s">&#39;off:NotDelegated&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2063&#39;</span>, <span class="s">&#39;off:UseDESKeyOnly&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2064&#39;</span>, <span class="s">&#39;off:DontRequirePreauth&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2065&#39;</span>, <span class="s">&#39;off:PasswordExpired&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2066&#39;</span>, <span class="s">&#39;off:TrustedToAuthForDelegation&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2067&#39;</span>, <span class="s">&#39;off:ExcludeAuthorizationInformation&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2080&#39;</span>, <span class="s">&#39;AccountDisabled&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2081&#39;</span>, <span class="s">&#39;on:HomeDirectoryRequired&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2082&#39;</span>, <span class="s">&#39;on:PasswordNotRequired&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2083&#39;</span>, <span class="s">&#39;on:TempDuplicateAccount&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2084&#39;</span>, <span class="s">&#39;on:NormalAccount&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2085&#39;</span>, <span class="s">&#39;on:MNSLogonAccount&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2086&#39;</span>, <span class="s">&#39;on:InterdomainTrustAccount&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2087&#39;</span>, <span class="s">&#39;on:WorkstationTrustAccount&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2088&#39;</span>, <span class="s">&#39;on:ServerTrustAccount&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2089&#39;</span>, <span class="s">&#39;on:DontExpirePassword&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2090&#39;</span>, <span class="s">&#39;AccountLocked&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2091&#39;</span>, <span class="s">&#39;on:EncryptedTextPasswordAllowed&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2092&#39;</span>, <span class="s">&#39;on:SmartcardRequired&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2093&#39;</span>, <span class="s">&#39;on:TrustedForDelegation&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2094&#39;</span>, <span class="s">&#39;on:NotDelegated&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2095&#39;</span>, <span class="s">&#39;on:UseDESKeyOnly&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2096&#39;</span>, <span class="s">&#39;on:DontRequirePreauth&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2097&#39;</span>, <span class="s">&#39;on:PasswordExpired&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2098&#39;</span>, <span class="s">&#39;on:TrustedToAuthForDelegation&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Options <span class="o">=</span> <span class="nf">replace_regex</span>(Options, <span class="s">&#39;%%2099&#39;</span>, <span class="s">&#39;on:ExcludeAuthorizationInformation&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">select</span> timestamp, <span class="na">event.code</span>, <span class="na">host.hostname</span>, <span class="na">action.properties.TargetUserName</span>, <span class="na">action.properties.SubjectUserName</span>, Options
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> timestamp <span class="k">desc</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">limit</span> <span class="m">100</span>
+</span></span></code></pre></div>
+<figcaption>Options UserAccountControl en clair</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règles SigmaHQ qui utilisent 4741 (2) :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules-emerging-threats/2026/Exploits/CVE-2026-54121/win_security_adcs_certighost_ghost_machine_account_creation.yml" target="_blank" rel="noopener">ADCS - Certighost Ghost Machine Account Creation</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_add_remove_computer.yml" target="_blank" rel="noopener">Add or Remove Computer from DC</a></td><td>low</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Computer account created by an unexpected account</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">2861f1e6-2d16-578e-984e-d1085d2db8af</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">A computer account was created by an account that is neither a known administrator nor the domain join account, which usually means ms-DS-MachineAccountQuota was used.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4741</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.persistence</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.t1136.002</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4741</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_main_admins</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">SubjectUserName|startswith</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;adm-&#39;</span><span class="w">   </span><span class="c"># adapter à votre convention</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_main_join</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">SubjectUserName</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;svc-join&#39;</span><span class="w">          </span><span class="c"># compte de jonction au domaine</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_main_computer</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">SubjectUserName|endswith</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;$&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection and not 1 of filter_main_*</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Users allowed to join their own workstation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">medium</span></span></span></code></pre></div>
+<figcaption>Compte d&#39;ordinateur créé par un compte non autorisé</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4741</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">table</span> _time, host, SubjectUserName, TargetUserName, DnsHostName, UserAccountControl
+</span></span></code></pre></div>
+<figcaption>Comptes d&#39;ordinateur créés</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Les jonctions au domaine par les techniciens, Autopilot hybride ou les outils de déploiement créent des comptes en série : leurs comptes sont connus.</li>
+<li>Les clusters (CNO/VCO) et certains produits (Exchange DAG, SQL AlwaysOn) créent des comptes d&rsquo;ordinateur virtuels.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4742/">4742</a> — compte d&rsquo;ordinateur modifié</li>
+<li><a href="/windows/4743/">4743</a> — compte d&rsquo;ordinateur supprimé</li>
+<li><a href="/windows/4781/">4781</a> — compte renommé (noPac)</li>
+<li><a href="/windows/5136/">5136</a> — attribut modifié (RBCD)</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4741" target="_blank" rel="noopener">Microsoft Learn — 4741: A computer account was created</a></li>
+<li><a href="https://learn.microsoft.com/windows/win32/adschema/a-ms-ds-machineaccountquota" target="_blank" rel="noopener">Microsoft Learn — ms-DS-MachineAccountQuota</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

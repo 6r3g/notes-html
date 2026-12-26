@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Git on NOTES.6R3G.FR</title>
+		<link>/tags/git/</link>
+		<description>Recent content in Git on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<atom:link href="/tags/git/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>git</title>
+				<link>/cheats/git/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>/cheats/git/</guid>
+				<description>&lt;aside class=&#34;note note-info&#34; role=&#34;note&#34;&gt;&#xA;&lt;p class=&#34;note-label&#34;&gt;&lt;strong&gt;Info:&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Note générée depuis &lt;a href=&#34;https://github.com/6r3g/cheats/blob/main/git.cheat&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;git.cheat&lt;/code&gt;&lt;/a&gt;, le cheat navi qui fait référence : modifiez le cheat, pas cette note.&lt;/p&gt;&#xA;&lt;/aside&gt;&lt;h2 id=&#34;useful-command-lines&#34;&gt;Useful command lines&lt;a class=&#34;pil&#34; href=&#34;#useful-command-lines&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Set global git user name&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-sh&#34; data-lang=&#34;sh&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nf&#34;&gt;git&lt;/span&gt; config &lt;span class=&#34;l&#34;&gt;--global&lt;/span&gt; user.name &lt;span class=&#34;nv&#34;&gt;&amp;lt;name&amp;gt;&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Set global git user email&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-sh&#34; data-lang=&#34;sh&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nf&#34;&gt;git&lt;/span&gt; config &lt;span class=&#34;l&#34;&gt;--global&lt;/span&gt; user.email &lt;span class=&#34;nv&#34;&gt;&amp;lt;email&amp;gt;&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Initializes a git repository&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-sh&#34; data-lang=&#34;sh&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nf&#34;&gt;git&lt;/span&gt; init&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Clone a git repository&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-sh&#34; data-lang=&#34;sh&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nf&#34;&gt;git&lt;/span&gt; clone &lt;span class=&#34;l&#34;&gt;-b&lt;/span&gt; &lt;span class=&#34;nv&#34;&gt;&amp;lt;branch_name&amp;gt;&lt;/span&gt; &lt;span class=&#34;nv&#34;&gt;&amp;lt;repository&amp;gt;&lt;/span&gt; &lt;span class=&#34;nv&#34;&gt;&amp;lt;clone_directory&amp;gt;&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Shallow clone with depth 1 with all branches and submodules&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-sh&#34; data-lang=&#34;sh&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nf&#34;&gt;git&lt;/span&gt; clone &lt;span class=&#34;l&#34;&gt;--depth=1&lt;/span&gt; &lt;span class=&#34;l&#34;&gt;--no-single-branch&lt;/span&gt; &lt;span class=&#34;l&#34;&gt;--recurse-submodules&lt;/span&gt; &lt;span class=&#34;nv&#34;&gt;&amp;lt;repository&amp;gt;&lt;/span&gt; &lt;span class=&#34;nv&#34;&gt;&amp;lt;clone_directory&amp;gt;&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Rebase upstream master into local/origin master (use if people don&amp;rsquo;t clone your repository)&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

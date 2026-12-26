@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Policy-Change on NOTES.6R3G.FR</title>
+		<link>/tags/policy-change/</link>
+		<description>Recent content in Policy-Change on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/policy-change/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4704 — A user right was assigned</title>
+				<link>/windows/4704/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4704/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4704 est enregistré quand un droit utilisateur (privilège ou droit d&amp;rsquo;ouverture de session) est attribué à un compte ou un groupe, en général par l&amp;rsquo;application d&amp;rsquo;une GPO ou par &lt;code&gt;secpol.msc&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Certains droits valent des droits d&amp;rsquo;administration : &lt;code&gt;SeDebugPrivilege&lt;/code&gt; (lire la mémoire de LSASS), &lt;code&gt;SeBackupPrivilege&lt;/code&gt; et &lt;code&gt;SeRestorePrivilege&lt;/code&gt; (lire et écrire n&amp;rsquo;importe quel fichier), &lt;code&gt;SeTcbPrivilege&lt;/code&gt;, &lt;code&gt;SeLoadDriverPrivilege&lt;/code&gt;, &lt;code&gt;SeImpersonatePrivilege&lt;/code&gt;. Sur un contrôleur de domaine, &lt;code&gt;SeEnableDelegationPrivilege&lt;/code&gt; permet de configurer la délégation sur n&amp;rsquo;importe quel compte.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4706 — A new trust was created to a domain</title>
+				<link>/windows/4706/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4706/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4706 est enregistré sur le contrôleur de domaine à la création d&amp;rsquo;une approbation (trust) avec un autre domaine ou une autre forêt. Une approbation permet aux comptes de l&amp;rsquo;autre domaine de s&amp;rsquo;authentifier sur les ressources du domaine local : c&amp;rsquo;est un changement rare et majeur.&lt;/p&gt;&#xA;&lt;p&gt;Un attaquant qui contrôle le domaine peut créer une approbation vers un domaine qu&amp;rsquo;il maîtrise pour garder un accès, ou en modifier une existante (4707, 4716) pour désactiver le filtrage de SID.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4719 — System audit policy was changed</title>
+				<link>/windows/4719/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4719/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4719 est enregistré à chaque modification de la stratégie d&amp;rsquo;audit avancée, une sous-catégorie par événement : &lt;code&gt;auditpol /set&lt;/code&gt;, &lt;code&gt;auditpol /clear&lt;/code&gt;, application d&amp;rsquo;une GPO. Le champ &lt;code&gt;AuditPolicyChanges&lt;/code&gt; indique ce qui a changé (succès ou échec ajouté ou retiré).&lt;/p&gt;&#xA;&lt;p&gt;Désactiver l&amp;rsquo;audit des ouvertures de session, de la création de processus ou de la gestion des comptes avant d&amp;rsquo;agir est une technique d&amp;rsquo;évasion classique ; l&amp;rsquo;événement est écrit juste avant que la journalisation correspondante ne s&amp;rsquo;arrête.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4904 — An attempt was made to register a security event source</title>
+				<link>/windows/4904/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4904/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4904 est enregistré quand un composant enregistre une source d&amp;rsquo;événements auprès du journal de sécurité. La plupart des sources sont enregistrées au démarrage et n&amp;rsquo;intéressent pas la défense.&lt;/p&gt;&#xA;&lt;p&gt;L&amp;rsquo;exception est &lt;strong&gt;VSSAudit&lt;/strong&gt; : le service de clichés instantanés l&amp;rsquo;enregistre et la retire à chaque opération VSS. Sur un contrôleur de domaine, une opération VSS hors sauvegarde peut signaler la copie de &lt;code&gt;NTDS.dit&lt;/code&gt; (&lt;code&gt;ntdsutil &amp;quot;ifm&amp;quot;&lt;/code&gt;, &lt;code&gt;vssadmin create shadow&lt;/code&gt;, &lt;code&gt;diskshadow&lt;/code&gt;).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4905 — An attempt was made to unregister a security event source</title>
+				<link>/windows/4905/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4905/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4905 est enregistré quand un composant retire une source d&amp;rsquo;événements auprès du journal de sécurité. La plupart des sources sont enregistrées au démarrage et n&amp;rsquo;intéressent pas la défense.&lt;/p&gt;&#xA;&lt;p&gt;L&amp;rsquo;exception est &lt;strong&gt;VSSAudit&lt;/strong&gt; : le service de clichés instantanés l&amp;rsquo;enregistre et la retire à chaque opération VSS. Sur un contrôleur de domaine, une opération VSS hors sauvegarde peut signaler la copie de &lt;code&gt;NTDS.dit&lt;/code&gt; (&lt;code&gt;ntdsutil &amp;quot;ifm&amp;quot;&lt;/code&gt;, &lt;code&gt;vssadmin create shadow&lt;/code&gt;, &lt;code&gt;diskshadow&lt;/code&gt;).&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

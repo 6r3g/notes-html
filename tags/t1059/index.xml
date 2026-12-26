@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1059 on NOTES.6R3G.FR</title>
+		<link>/tags/t1059/</link>
+		<description>Recent content in T1059 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1059/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4688 — A new process has been created</title>
+				<link>/windows/4688/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4688/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4688 est enregistré à chaque démarrage de processus. C&amp;rsquo;est la principale source de télémétrie d&amp;rsquo;exécution du journal Security : sans lui, on sait qui s&amp;rsquo;est connecté (&lt;a href=&#34;/windows/4624/&#34;&gt;4624&lt;/a&gt;) mais pas ce qui a été lancé.&lt;/p&gt;&#xA;&lt;p&gt;Par défaut, &lt;strong&gt;la ligne de commande n&amp;rsquo;est pas enregistrée&lt;/strong&gt; : sans le réglage décrit plus bas, l&amp;rsquo;événement ne contient que le chemin de l&amp;rsquo;exécutable, ce qui en limite fortement l&amp;rsquo;intérêt.&lt;/p&gt;&#xA;&lt;p&gt;Si Sysmon est déployé, son événement 1 (Process Create) est plus riche (hachages, ligne de commande du parent) et peut remplacer 4688.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

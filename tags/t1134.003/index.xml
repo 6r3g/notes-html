@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1134.003 on NOTES.6R3G.FR</title>
+		<link>/tags/t1134.003/</link>
+		<description>Recent content in T1134.003 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1134.003/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4648 — A logon was attempted using explicit credentials</title>
+				<link>/windows/4648/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4648/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4648 est enregistré quand un processus ouvre une session en &lt;strong&gt;fournissant lui-même&lt;/strong&gt; le nom et le mot de passe d&amp;rsquo;un compte, au lieu d&amp;rsquo;utiliser le jeton de la session courante. Cas typiques : &lt;code&gt;runas&lt;/code&gt;, une tâche planifiée configurée avec un compte, &lt;code&gt;net use \\serveur /user:…&lt;/code&gt;, &lt;code&gt;runas /netonly&lt;/code&gt;, PsExec ou &lt;code&gt;Enter-PSSession -Credential&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Contrairement à &lt;a href=&#34;/windows/4624/&#34;&gt;4624&lt;/a&gt;, l&amp;rsquo;événement est écrit &lt;strong&gt;côté client&lt;/strong&gt;, sur la machine d&amp;rsquo;où part la connexion. C&amp;rsquo;est la seule trace locale qui relie un compte source (&lt;code&gt;Subject&lt;/code&gt;), un compte cible et le serveur visé : il est précieux pour reconstituer un mouvement latéral à partir de la machine compromise.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

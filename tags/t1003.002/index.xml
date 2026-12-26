@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1003.002 on NOTES.6R3G.FR</title>
+		<link>/tags/t1003.002/</link>
+		<description>Recent content in T1003.002 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1003.002/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4656 — A handle to an object was requested</title>
+				<link>/windows/4656/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4656/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4656 est enregistré quand un processus demande un descripteur (handle) sur un objet dont la SACL audite cet accès : fichier, clé de registre, processus. Il existe en succès et en échec (accès refusé) et précède &lt;a href=&#34;/windows/4663/&#34;&gt;4663&lt;/a&gt; (accès effectif) et &lt;a href=&#34;/windows/4658/&#34;&gt;4658&lt;/a&gt; (fermeture).&lt;/p&gt;&#xA;&lt;p&gt;Sur les versions récentes de Windows, le processus &lt;code&gt;lsass.exe&lt;/code&gt; porte une SACL par défaut : avec l&amp;rsquo;audit des objets noyau, les ouvertures de LSASS par un autre processus produisent des 4656, ce qui permet de détecter le vol d&amp;rsquo;identifiants en mémoire.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

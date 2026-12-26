@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4776 — The computer attempted to validate the credentials for an account | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Validation d&#39;identifiants NTLM : sur le contrôleur de domaine pour un compte de domaine, sur la machine locale pour un compte local.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4776 — The computer attempted to validate the credentials for an account</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/ntlm/">#ntlm</a></li>
+  <li><a href="/tags/credential-validation/">#credential-validation</a></li>
+  <li><a href="/tags/t1110/">#T1110</a></li>
+  <li><a href="/tags/t1550.002/">#T1550.002</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4776 est écrit <strong>par l&rsquo;autorité qui vérifie le mot de passe</strong> lors d&rsquo;une authentification NTLM : le contrôleur de domaine pour un compte de domaine, la machine elle-même pour un compte local (SAM). Il complète <a href="/windows/4624/">4624</a> et <a href="/windows/4625/">4625</a>, qui sont écrits sur le serveur visé.</p>
+<p>L&rsquo;événement ne dit pas quel serveur était visé, mais il donne le nom de la machine cliente (<code>Workstation</code>) et le code de résultat (<code>Status</code>) : c&rsquo;est la vue centralisée, sur les contrôleurs de domaine, de toutes les authentifications NTLM du domaine. Sur un domaine qui cherche à se débarrasser de NTLM, c&rsquo;est aussi l&rsquo;inventaire de ce qui l&rsquo;utilise encore.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Account Logon</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Credential Validation (<code>{0CCE923F-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès et échec, sur les contrôleurs de domaine (et les serveurs qui ont des comptes locaux)</td></tr>
+<tr><td>Volume</td><td>Élevé sur les contrôleurs de domaine, proportionnel à l&rsquo;usage de NTLM</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE923F-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit de validation des identifiants</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>TargetUserName</code></td><td>Compte dont les identifiants ont été vérifiés</td></tr>
+<tr><td><code>Workstation</code></td><td>Nom NetBIOS de la machine cliente, tel que déclaré par le client</td></tr>
+<tr><td><code>Status</code></td><td><code>0x0</code> en cas de succès, code d&rsquo;erreur sinon (tableau ci-dessous)</td></tr>
+<tr><td><code>PackageName</code></td><td>Paquet d&rsquo;authentification, en pratique <code>MICROSOFT_AUTHENTICATION_PACKAGE_V1_0</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Code</th><th>Signification</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0xC0000064</code></td><td>Compte inexistant</td></tr>
+<tr><td><code>0xC000006A</code></td><td>Mot de passe erroné</td></tr>
+<tr><td><code>0xC0000234</code></td><td>Compte verrouillé</td></tr>
+<tr><td><code>0xC0000072</code></td><td>Compte désactivé</td></tr>
+<tr><td><code>0xC0000193</code></td><td>Compte expiré</td></tr>
+<tr><td><code>0xC0000071</code></td><td>Mot de passe expiré</td></tr>
+<tr><td><code>0xC0000224</code></td><td>Changement de mot de passe obligatoire</td></tr>
+<tr><td><code>0xC000006F</code></td><td>Connexion en dehors des heures autorisées</td></tr>
+<tr><td><code>0xC0000070</code></td><td>Connexion depuis une machine non autorisée</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Workstation</code> est fourni par le client : un outil offensif peut y mettre ce qu&rsquo;il veut, d&rsquo;où les règles qui repèrent des noms caractéristiques.</p>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Force brute et pulvérisation NTLM</strong> : nombreux <code>0xC000006A</code> pour un compte, ou un <code>0xC000006A</code> sur beaucoup de comptes depuis une même <code>Workstation</code>.</li>
+<li><strong>Énumération</strong> : rafale de <code>0xC0000064</code> depuis une même machine.</li>
+<li><strong>Comptes désactivés ou hors horaires</strong> : <code>0xC0000072</code>, <code>0xC000006F</code> et <code>0xC0000070</code> signalent l&rsquo;usage d&rsquo;un compte qui ne devrait plus servir.</li>
+<li><strong>Noms de machine anormaux</strong> : <code>Workstation</code> vide, de 16 caractères aléatoires (Metasploit) ou égal à <code>RULER</code> (outil Ruler contre Exchange).</li>
+<li><strong>Inventaire NTLM</strong> : succès par compte et par machine, pour préparer la restriction de NTLM.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4776</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1110/003/" target="_blank" rel="noopener">T1110.003</a> Password Spraying</td><td><code>0xC000006A</code> sur de nombreux comptes depuis une même machine</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1110/001/" target="_blank" rel="noopener">T1110.001</a> Password Guessing</td><td>Échecs répétés sur un compte, jusqu&rsquo;au verrouillage <code>0xC0000234</code></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1550/002/" target="_blank" rel="noopener">T1550.002</a> Pass the Hash</td><td>Succès NTLM depuis une machine inhabituelle pour le compte</td></tr>
+</tbody>
+</table>
+</div>
+<p>Le <em>pass-the-hash</em> produit un 4776 en succès indiscernable d&rsquo;une authentification normale : seule la combinaison compte, machine source et heure permet de le repérer. Côté serveur visé, le <a href="/windows/4624/">4624</a> correspondant est de type 3 avec <code>AuthenticationPackageName = NTLM</code>.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4776</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-1</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">User</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">TargetUserName</span><span class="p">;</span> <span class="n">Workstation</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">Workstation</span><span class="p">;</span> <span class="n">Status</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">Status</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="py">Status</span> <span class="o">-ne</span> <span class="s1">&#39;0x0&#39;</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Group-Object</span> <span class="n">User</span><span class="p">,</span> <span class="n">Workstation</span><span class="p">,</span> <span class="n">Status</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Count</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Count</span><span class="p">,</span> <span class="n">Name</span> <span class="n">-First</span> <span class="mf">20</span></span></span></code></pre></div>
+<figcaption>Échecs NTLM par compte, machine et code</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><p>L&rsquo;opérateur <code>=~</code> compare sans tenir compte de la casse, ce qui évite les surprises sur l&rsquo;écriture des codes hexadécimaux.</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> EventID <span class="o">==</span> <span class="m">4776</span> <span class="k">and</span> Status <span class="o">=~</span> <span class="s">&#34;0xC000006A&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Comptes <span class="o">=</span> <span class="nf">dcount</span>(TargetUserName), Exemples <span class="o">=</span> <span class="nf">make_set</span>(TargetUserName, <span class="m">10</span>)
+</span></span><span class="line"><span class="cl">    <span class="k">by</span> Workstation, <span class="nf">bin</span>(TimeGenerated, <span class="m">1h</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Comptes <span class="o">&gt;=</span> <span class="m">10</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Comptes <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Pulvérisation NTLM : une machine, beaucoup de comptes</figcaption>
+</figure><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> EventID <span class="o">==</span> <span class="m">4776</span> <span class="k">and</span> Status <span class="o">==</span> <span class="s">&#34;0x0&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Authentifications <span class="o">=</span> <span class="nf">count</span>(), DCs <span class="o">=</span> <span class="nf">make_set</span>(Computer, <span class="m">5</span>) <span class="k">by</span> TargetUserName, Workstation
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Authentifications <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Inventaire de l&#39;usage de NTLM par compte et machine</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4776&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.Status</span> <span class="k">in~</span> [<span class="s">&#39;0xC000006A&#39;</span>]
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Comptes <span class="o">=</span> <span class="nf">count_distinct</span>(<span class="na">action.properties.TargetUserName</span>), Exemples <span class="o">=</span> <span class="nf">make_set</span>(<span class="na">action.properties.TargetUserName</span>) <span class="k">by</span> <span class="na">action.properties.Workstation</span>, <span class="nf">bin</span>(timestamp, <span class="m">1h</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Comptes <span class="o">&gt;=</span> <span class="m">10</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Comptes <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Pulvérisation NTLM : une machine, beaucoup de comptes</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règles SigmaHQ qui utilisent 4776 (3) :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_alert_ruler.yml" target="_blank" rel="noopener">Hacktool Ruler</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_metasploit_authentication.yml" target="_blank" rel="noopener">Metasploit SMB Authentication</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_failed_logon_reasons.yml" target="_blank" rel="noopener">Account Tampering - Suspicious Failed Logon Reasons</a></td><td>medium</td></tr>
+</tbody>
+</table>
+</div>
+<p><em>Account Tampering - Suspicious Failed Logon Reasons</em> couvre 4625 et 4776 et retient les raisons d&rsquo;échec qui trahissent un compte qui ne devrait pas servir (désactivé, hors horaires, machine non autorisée) :</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Account Tampering - Suspicious Failed Logon Reasons</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">9eb99343-d336-4020-a3cd-67f3819e68ee</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">This method uses uncommon error codes on failed logons to determine suspicious activity and tampering with accounts that have been disabled or somehow restricted.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://twitter.com/SBousseaden/status/1101431884540710913</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">author</span><span class="p">:</span><span class="w"> </span><span class="l">Florian Roth (Nextron Systems)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="ld">2017-02-19</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">modified</span><span class="p">:</span><span class="w"> </span><span class="ld">2025-10-17</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.persistence</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.privilege-escalation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.initial-access</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.stealth</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.t1078</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection_eid</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="m">4625</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="m">4776</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection_status</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">Status</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s1">&#39;0xC0000072&#39;</span><span class="w">  </span><span class="c"># User logon to account disabled by administrator</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s1">&#39;0xC000006F&#39;</span><span class="w">  </span><span class="c"># User logon outside authorized hours</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s1">&#39;0xC0000070&#39;</span><span class="w">  </span><span class="c"># User logon from unauthorized workstation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s1">&#39;0xC0000413&#39;</span><span class="w">  </span><span class="c"># Logon Failure: The machine you are logging onto is protected by an authentication firewall. The specified account is not allowed to authenticate to the machine</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s1">&#39;0xC000018C&#39;</span><span class="w">  </span><span class="c"># The logon request failed because the trust relationship between the primary domain and the trusted domain failed</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s1">&#39;0xC000015B&#39;</span><span class="w">  </span><span class="c"># The user has not been granted the requested logon type (aka logon right) at this machine</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="nt">SubStatus</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s1">&#39;0xC0000072&#39;</span><span class="w">  </span><span class="c"># User logon to account disabled by administrator</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s1">&#39;0xC000006F&#39;</span><span class="w">  </span><span class="c"># User logon outside authorized hours</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s1">&#39;0xC0000070&#39;</span><span class="w">  </span><span class="c"># User logon from unauthorized workstation</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s1">&#39;0xC0000413&#39;</span><span class="w">  </span><span class="c"># Logon Failure: The machine you are logging onto is protected by an authentication firewall. The specified account is not allowed to authenticate to the machine</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s1">&#39;0xC000018C&#39;</span><span class="w">  </span><span class="c"># The logon request failed because the trust relationship between the primary domain and the trusted domain failed</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="s1">&#39;0xC000015B&#39;</span><span class="w">  </span><span class="c"># The user has not been granted the requested logon type (aka logon right) at this machine</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">filter</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">SubjectUserSid</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;S-1-0-0&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">all of selection_* and not filter</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">User using a disabled account</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">medium</span></span></span></code></pre></div>
+<figcaption>Account Tampering - Suspicious Failed Logon Reasons</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4776</span> Status<span class="o">=</span><span class="s">&#34;0xC000006A&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">bin</span> _time <span class="k">span</span><span class="o">=</span><span class="m">1h</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> <span class="nf">dc</span>(TargetUserName) <span class="k">as</span> comptes <span class="nf">values</span>(TargetUserName) <span class="k">as</span> exemples <span class="k">by</span> _time, Workstation
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> comptes <span class="o">&gt;=</span> <span class="m">10</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">sort</span> - comptes
+</span></span></code></pre></div>
+<figcaption>Comptes visés par machine cliente</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Un mot de passe changé mais resté enregistré dans un service, une tâche, un lecteur réseau ou un téléphone produit des <code>0xC000006A</code> réguliers.</li>
+<li>Les appliances et applications anciennes (copieurs, scanners, NAS) authentifient souvent en NTLM avec des comptes de service.</li>
+<li>Les codes <code>0xC0000064</code> sur des noms en majuscules ou tronqués viennent souvent d&rsquo;erreurs de saisie au clavier.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4624/">4624</a> — ouverture de session sur le serveur visé</li>
+<li><a href="/windows/4625/">4625</a> — échec d&rsquo;ouverture de session sur le serveur visé</li>
+<li><a href="/windows/4740/">4740</a> — compte verrouillé</li>
+<li><a href="/windows/4771/">4771</a> — échec de pré-authentification Kerberos (équivalent Kerberos)</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4776" target="_blank" rel="noopener">Microsoft Learn — 4776: The computer attempted to validate the credentials for an account</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_failed_logon_reasons.yml" target="_blank" rel="noopener">SigmaHQ — win_security_susp_failed_logon_reasons.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

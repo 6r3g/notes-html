@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1021 on NOTES.6R3G.FR</title>
+		<link>/tags/t1021/</link>
+		<description>Recent content in T1021 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1021/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4624 — An account was successfully logged on</title>
+				<link>/windows/4624/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4624/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Windows enregistre 4624 chaque fois qu&amp;rsquo;une session est ouverte sur la machine : connexion au clavier, accès à un partage réseau, session RDP, démarrage d&amp;rsquo;un service ou d&amp;rsquo;une tâche planifiée. L&amp;rsquo;événement est écrit &lt;strong&gt;sur la machine à laquelle on se connecte&lt;/strong&gt;, pas sur celle d&amp;rsquo;où part la connexion (voir &lt;a href=&#34;/windows/4648/&#34;&gt;4648&lt;/a&gt; pour ce côté-là).&lt;/p&gt;&#xA;&lt;p&gt;C&amp;rsquo;est l&amp;rsquo;événement de base de toute enquête : il relie un compte, une adresse source, un type de connexion et un identifiant de session (&lt;code&gt;TargetLogonId&lt;/code&gt;) que l&amp;rsquo;on retrouve ensuite dans les autres événements de la session, par exemple &lt;a href=&#34;/windows/4688/&#34;&gt;4688&lt;/a&gt; pour les processus lancés.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4634 — An account was logged off</title>
+				<link>/windows/4634/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4634/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4634 est enregistré quand une session &lt;strong&gt;n&amp;rsquo;existe plus&lt;/strong&gt;, sur la même machine que le &lt;a href=&#34;/windows/4624/&#34;&gt;4624&lt;/a&gt; qui l&amp;rsquo;a ouverte. Les deux événements partagent l&amp;rsquo;identifiant de session (&lt;code&gt;TargetLogonId&lt;/code&gt;) et le type de connexion (&lt;code&gt;LogonType&lt;/code&gt;) : c&amp;rsquo;est ce qui permet de calculer la durée d&amp;rsquo;une session.&lt;/p&gt;&#xA;&lt;p&gt;Pour les sessions interactives (types 2, 10, 11), la fermeture demandée par l&amp;rsquo;utilisateur produit d&amp;rsquo;abord &lt;a href=&#34;/windows/4647/&#34;&gt;4647&lt;/a&gt; ; 4634 peut suivre, arriver bien plus tard ou manquer. Pour les connexions réseau (type 3), 4634 arrive souvent quelques secondes après le 4624. L&amp;rsquo;événement n&amp;rsquo;est pas fiable à 100 % : un arrêt brutal de la machine n&amp;rsquo;en produit pas.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4648 — A logon was attempted using explicit credentials</title>
+				<link>/windows/4648/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4648/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4648 est enregistré quand un processus ouvre une session en &lt;strong&gt;fournissant lui-même&lt;/strong&gt; le nom et le mot de passe d&amp;rsquo;un compte, au lieu d&amp;rsquo;utiliser le jeton de la session courante. Cas typiques : &lt;code&gt;runas&lt;/code&gt;, une tâche planifiée configurée avec un compte, &lt;code&gt;net use \\serveur /user:…&lt;/code&gt;, &lt;code&gt;runas /netonly&lt;/code&gt;, PsExec ou &lt;code&gt;Enter-PSSession -Credential&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Contrairement à &lt;a href=&#34;/windows/4624/&#34;&gt;4624&lt;/a&gt;, l&amp;rsquo;événement est écrit &lt;strong&gt;côté client&lt;/strong&gt;, sur la machine d&amp;rsquo;où part la connexion. C&amp;rsquo;est la seule trace locale qui relie un compte source (&lt;code&gt;Subject&lt;/code&gt;), un compte cible et le serveur visé : il est précieux pour reconstituer un mouvement latéral à partir de la machine compromise.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

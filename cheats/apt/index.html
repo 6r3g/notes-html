@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>apt | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Cheats navi : apt.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">apt</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/apt/">#apt</a></li>
+</ul>
+<div class="content">
+  <aside class="note note-info" role="note">
+<p class="note-label"><strong>Info:</strong></p>
+<p>Note générée depuis <a href="https://github.com/6r3g/cheats/blob/main/apt.cheat" target="_blank" rel="noopener"><code>apt.cheat</code></a>, le cheat navi qui fait référence : modifiez le cheat, pas cette note.</p>
+</aside><h2 id="useful-command-lines">Useful command lines<a class="pil" href="#useful-command-lines" aria-label="Link to this section">§</a></h2><p>Update content listings from package repositories</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> update
+</span></span></code></pre></div><p>List all available packages</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> list
+</span></span></code></pre></div><p>List all installed packages</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> list <span class="l">--installed</span>
+</span></span></code></pre></div><p>Info about package (including description)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> show <span class="l">-a</span> <span class="nv">&lt;package-name&gt;</span>
+</span></span></code></pre></div><p>Show versions and archive areas of available package</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> list <span class="l">-a</span> <span class="nv">&lt;package-name&gt;</span>
+</span></span></code></pre></div><p>Search in repository (packages and description)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> search <span class="nv">&lt;query&gt;</span>
+</span></span></code></pre></div><p>Check updates for installed packages</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> list <span class="l">--upgradeable</span>
+</span></span></code></pre></div><p>Update all installed packages</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> upgrade
+</span></span></code></pre></div><p>Upgrade all installed packages (add/remove dependencies)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> full-upgrade
+</span></span></code></pre></div><p>Update specific/individual package</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> install <span class="l">--only-upgrade</span> <span class="nv">&lt;package-name&gt;</span>
+</span></span></code></pre></div><p>Downgrade package to a specific version</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> install <span class="nv">&lt;package-name&gt;</span>=<span class="nv">&lt;package-version&gt;</span>
+</span></span></code></pre></div><p>Install a package from repository</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> install <span class="nv">&lt;package-name&gt;</span>
+</span></span></code></pre></div><p>Remove/delete package</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> remove <span class="nv">&lt;package-name&gt;</span>
+</span></span></code></pre></div><p>Remove/delete package (with config files)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> purge <span class="nv">&lt;package-name&gt;</span>
+</span></span></code></pre></div><p>Install local dpkg package</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> install <span class="nv">&lt;filepath-deb&gt;</span>
+</span></span></code></pre></div><p>List dependencies of package</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> depends <span class="nv">&lt;package-name&gt;</span>
+</span></span></code></pre></div><p>List reverse dependencies of package</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> rdepends <span class="nv">&lt;package-name&gt;</span>
+</span></span></code></pre></div><p>Remove un-needed packages and dependencies</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt</span> autoremove
+</span></span></code></pre></div><p>Mark a package as automatically installed</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">sudo</span> <span class="nf">apt-mark</span> auto <span class="nv">&lt;package&gt;</span>
+</span></span></code></pre></div><p>Hold a package at its current version and prevent updates to it</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">sudo</span> <span class="nf">apt-mark</span> hold <span class="nv">&lt;package&gt;</span>
+</span></span></code></pre></div><p>Allow a package to be updated again</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">sudo</span> <span class="nf">apt-mark</span> unhold <span class="nv">&lt;package&gt;</span>
+</span></span></code></pre></div><p>Show manually installed packages</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt-mark</span> showmanual
+</span></span></code></pre></div><p>Show held packages that aren&rsquo;t being updated</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apt-mark</span> showhold
+</span></span></code></pre></div></div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

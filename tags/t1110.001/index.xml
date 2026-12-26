@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1110.001 on NOTES.6R3G.FR</title>
+		<link>/tags/t1110.001/</link>
+		<description>Recent content in T1110.001 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1110.001/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4625 — An account failed to log on</title>
+				<link>/windows/4625/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4625/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4625 est enregistré à chaque ouverture de session refusée, &lt;strong&gt;sur la machine qui a traité la demande&lt;/strong&gt; : le serveur visé pour une connexion réseau, le poste lui-même pour une connexion au clavier. Pour un compte de domaine authentifié en NTLM, le contrôleur de domaine enregistre en plus 4776, et en Kerberos 4771.&lt;/p&gt;&#xA;&lt;p&gt;Le couple &lt;code&gt;Status&lt;/code&gt; / &lt;code&gt;SubStatus&lt;/code&gt; donne la raison précise de l&amp;rsquo;échec, ce qui permet de distinguer une faute de frappe d&amp;rsquo;une attaque par force brute ou par pulvérisation de mots de passe.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1558.004 on NOTES.6R3G.FR</title>
+		<link>/tags/t1558.004/</link>
+		<description>Recent content in T1558.004 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1558.004/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4738 — A user account was changed</title>
+				<link>/windows/4738/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4738/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4738 est enregistré quand un attribut d&amp;rsquo;un compte utilisateur change, sur le contrôleur de domaine pour un compte de domaine et sur la machine pour un compte local. Les champs inchangés valent &lt;code&gt;-&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Le champ &lt;code&gt;UserAccountControl&lt;/code&gt; liste les options activées ou désactivées sous forme de codes &lt;code&gt;%%20xx&lt;/code&gt;. Plusieurs portes dérobées classiques s&amp;rsquo;y lisent directement : pré-authentification désactivée (AS-REP roasting), mot de passe non requis, chiffrement réversible, DES seul, délégation. D&amp;rsquo;autres apparaissent dans &lt;code&gt;AllowedToDelegateTo&lt;/code&gt;, &lt;code&gt;SidHistory&lt;/code&gt;, &lt;code&gt;ScriptPath&lt;/code&gt; ou &lt;code&gt;PrimaryGroupId&lt;/code&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4768 — A Kerberos authentication ticket (TGT) was requested</title>
+				<link>/windows/4768/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4768/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4768 est enregistré sur le contrôleur de domaine à chaque demande de ticket d&amp;rsquo;authentification (TGT), c&amp;rsquo;est-à-dire à chaque authentification Kerberos initiale d&amp;rsquo;un utilisateur ou d&amp;rsquo;une machine. Il existe en succès (&lt;code&gt;Status = 0x0&lt;/code&gt;) et en échec.&lt;/p&gt;&#xA;&lt;p&gt;Ses champs &lt;code&gt;PreAuthType&lt;/code&gt; et &lt;code&gt;TicketEncryptionType&lt;/code&gt; révèlent deux attaques classiques : l&amp;rsquo;&lt;em&gt;AS-REP roasting&lt;/em&gt; (compte sans pré-authentification, ticket en RC4) et l&amp;rsquo;authentification par certificat abusive (PKINIT, champs &lt;code&gt;Cert*&lt;/code&gt; remplis). L&amp;rsquo;adresse &lt;code&gt;IpAddress&lt;/code&gt; permet aussi de vérifier d&amp;rsquo;où s&amp;rsquo;authentifient les comptes sensibles, y compris les comptes des contrôleurs de domaine.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4657 — A registry value was modified | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Valeur de registre créée, modifiée ou supprimée (avec ancienne et nouvelle valeur) : rétrogradation NTLM, exclusions Defender, désactivation de journaux.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4657 — A registry value was modified</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/registry/">#registry</a></li>
+  <li><a href="/tags/defense-evasion/">#defense-evasion</a></li>
+  <li><a href="/tags/t1112/">#T1112</a></li>
+  <li><a href="/tags/t1562.001/">#T1562.001</a></li>
+  <li><a href="/tags/t1562.006/">#T1562.006</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4657 est enregistré quand une valeur de registre auditée est créée, modifiée ou supprimée. Contrairement à <a href="/windows/4663/">4663</a>, il donne l&rsquo;<strong>ancienne et la nouvelle valeur</strong>, ce qui en fait l&rsquo;événement de référence pour surveiller quelques clés critiques.</p>
+<p>Il nécessite une SACL d&rsquo;audit en écriture sur les clés concernées, par exemple <code>HKLM\SYSTEM\CurrentControlSet\Control\Lsa</code>, les exclusions de Microsoft Defender ou la configuration des journaux d&rsquo;événements.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Object Access</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Registry (<code>{0CCE921E-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Prérequis</td><td>SACL d&rsquo;audit (Set Value, Delete) sur les clés surveillées</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès, avec des SACL limitées aux clés critiques</td></tr>
+<tr><td>Volume</td><td>Faible si les SACL sont ciblées</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE921E-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit du registre</figcaption>
+</figure><p>Cet événement n&rsquo;est produit que pour les objets dont la <strong>SACL</strong> (liste de contrôle d&rsquo;accès système) demande l&rsquo;audit de l&rsquo;opération : activer la sous-catégorie ne suffit pas, il faut aussi poser des entrées d&rsquo;audit sur les objets à surveiller, de préférence par stratégie de groupe.</p>
+<h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SubjectUserName</code>, <code>SubjectLogonId</code></td><td>Auteur de la modification</td></tr>
+<tr><td><code>ObjectName</code></td><td>Clé (<code>\REGISTRY\MACHINE\…</code>)</td></tr>
+<tr><td><code>ObjectValueName</code></td><td>Nom de la valeur</td></tr>
+<tr><td><code>OperationType</code></td><td><code>%%1904</code> valeur créée, <code>%%1905</code> modifiée, <code>%%1906</code> supprimée</td></tr>
+<tr><td><code>OldValue</code>, <code>NewValue</code></td><td>Ancienne et nouvelle valeur</td></tr>
+<tr><td><code>ProcessName</code></td><td>Processus qui a modifié la valeur</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Rétrogradation NTLM</strong> : <code>LmCompatibilityLevel</code>, <code>NtlmMinClientSec</code> ou <code>RestrictSendingNTLMTraffic</code> modifiés sous <code>Control\Lsa</code>, pour obtenir des réponses NetNTLMv1 cassables.</li>
+<li><strong>Exclusions Defender</strong> : valeur créée sous <code>\Microsoft\Windows Defender\Exclusions\Paths</code>, <code>\Extensions</code> ou <code>\Processes</code>.</li>
+<li><strong>Journalisation</strong> : désactivation d&rsquo;ETW pour .NET (<code>ETWEnabled</code>), suppression de la référence au canal Sysmon.</li>
+<li><strong>WDigest</strong> : <code>UseLogonCredential = 1</code> sous <code>Control\SecurityProviders\WDigest</code>, pour garder les mots de passe en clair en mémoire.</li>
+<li><strong>DSRM</strong> : <code>DsrmAdminLogonBehavior = 2</code> sous <code>Control\Lsa</code> sur un contrôleur de domaine.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4657</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1112/" target="_blank" rel="noopener">T1112</a> Modify Registry</td><td>Valeur de sécurité modifiée</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1562/001/" target="_blank" rel="noopener">T1562.001</a> Disable or Modify Tools</td><td>Exclusion Defender ajoutée</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1562/006/" target="_blank" rel="noopener">T1562.006</a> Indicator Blocking</td><td>ETW ou Sysmon désactivé</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4657</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-7</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">Key</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">ObjectName</span><span class="p">;</span> <span class="n">Value</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">ObjectValueName</span><span class="p">;</span> <span class="n">Old</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">OldValue</span><span class="p">;</span> <span class="n">New</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">NewValue</span><span class="p">;</span> <span class="k">Process</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">ProcessName</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="py">Key</span> <span class="o">-match</span> <span class="s1">&#39;\\Control\\Lsa|Windows Defender\\Exclusions|WDigest&#39;</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Format-List</span></span></span></code></pre></div>
+<figcaption>Modifications des clés LSA et des exclusions Defender</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4657</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> (ObjectName <span class="k">has</span> <span class="s">@&#34;\Control\Lsa&#34;</span> <span class="k">and</span> ObjectValueName <span class="k">in</span> (<span class="s">&#34;LmCompatibilityLevel&#34;</span>, <span class="s">&#34;NtlmMinClientSec&#34;</span>, <span class="s">&#34;RestrictSendingNTLMTraffic&#34;</span>, <span class="s">&#34;DsrmAdminLogonBehavior&#34;</span>, <span class="s">&#34;RunAsPPL&#34;</span>))
+</span></span><span class="line"><span class="cl">     <span class="k">or</span> ObjectName <span class="k">has</span> <span class="s">@&#34;\Windows Defender\Exclusions\&#34;</span>
+</span></span><span class="line"><span class="cl">     <span class="k">or</span> (ObjectName <span class="k">has</span> <span class="s">&#34;WDigest&#34;</span> <span class="k">and</span> ObjectValueName <span class="o">==</span> <span class="s">&#34;UseLogonCredential&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, SubjectUserName, ProcessName, ObjectName, ObjectValueName, OldValue, NewValue
+</span></span></code></pre></div>
+<figcaption>Modifications de valeurs de sécurité</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4657&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> (<span class="na">action.properties.ObjectName</span> <span class="k">contains~</span> <span class="s">&#39;\Control\Lsa&#39;</span> <span class="k">and</span> <span class="na">action.properties.ObjectValueName</span> <span class="k">in</span> [<span class="s">&#39;LmCompatibilityLevel&#39;</span>, <span class="s">&#39;NtlmMinClientSec&#39;</span>, <span class="s">&#39;RestrictSendingNTLMTraffic&#39;</span>, <span class="s">&#39;DsrmAdminLogonBehavior&#39;</span>, <span class="s">&#39;RunAsPPL&#39;</span>]) <span class="k">or</span> <span class="na">action.properties.ObjectName</span> <span class="k">contains~</span> <span class="s">&#39;\Windows Defender\Exclusions&#39;</span> <span class="k">or</span> (<span class="na">action.properties.ObjectName</span> <span class="k">contains~</span> <span class="s">&#39;WDigest&#39;</span> <span class="k">and</span> <span class="na">action.properties.ObjectValueName</span> <span class="o">==</span> <span class="s">&#39;UseLogonCredential&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">select</span> timestamp, <span class="na">host.hostname</span>, <span class="na">action.properties.SubjectUserName</span>, <span class="na">action.properties.ProcessName</span>, <span class="na">action.properties.ObjectName</span>, <span class="na">action.properties.ObjectValueName</span>, <span class="na">action.properties.OldValue</span>, <span class="na">action.properties.NewValue</span>
+</span></span></code></pre></div>
+<figcaption>Modifications de valeurs de sécurité</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règles SigmaHQ qui utilisent 4657 (5) :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_dot_net_etw_tamper.yml" target="_blank" rel="noopener">ETW Logging Disabled In .NET Processes - Registry</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_net_ntlm_downgrade.yml" target="_blank" rel="noopener">NetNTLM Downgrade Attack</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_sysmon_channel_reference_deletion.yml" target="_blank" rel="noopener">Sysmon Channel Reference Deletion</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_camera_microphone_access.yml" target="_blank" rel="noopener">Processes Accessing the Microphone and Webcam</a></td><td>medium</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_windows_defender_exclusions_registry_modified.yml" target="_blank" rel="noopener">Windows Defender Exclusion List Modified</a></td><td>medium</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">NetNTLM Downgrade Attack</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">d3abac66-f11c-4ed0-8acb-50cc29c97eed</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">related</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">d67572a0-e2ec-45d6-b8db-c100d14b8ef2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">derived</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">Detects NetNTLM downgrade attack</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://www.optiv.com/blog/post-exploitation-using-netntlm-downgrade-attacks</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">author</span><span class="p">:</span><span class="w"> </span><span class="l">Florian Roth (Nextron Systems), wagga</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="ld">2018-03-20</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">modified</span><span class="p">:</span><span class="w"> </span><span class="ld">2022-10-09</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.persistence</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.defense-impairment</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.t1685</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.t1112</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">definition</span><span class="p">:</span><span class="w"> </span><span class="nt">&#39;Requirements</span><span class="p">:</span><span class="w"> </span><span class="nt">Audit Policy </span><span class="p">:</span><span class="w"> </span><span class="l">Object Access &gt; Audit Registry (Success)&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4657</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">ObjectName|contains|all</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\REGISTRY\MACHINE\SYSTEM&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;ControlSet&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;\Control\Lsa&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">ObjectValueName</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;LmCompatibilityLevel&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;NtlmMinClientSec&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="s1">&#39;RestrictSendingNTLMTraffic&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Unknown</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>NetNTLM Downgrade Attack</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4657</span>
+</span></span><span class="line"><span class="cl">    ((ObjectName<span class="o">=</span><span class="s">&#34;*\\Control\\Lsa*&#34;</span> ObjectValueName <span class="k">IN</span> (<span class="s">&#34;LmCompatibilityLevel&#34;</span>, <span class="s">&#34;NtlmMinClientSec&#34;</span>, <span class="s">&#34;RestrictSendingNTLMTraffic&#34;</span>, <span class="s">&#34;DsrmAdminLogonBehavior&#34;</span>, <span class="s">&#34;RunAsPPL&#34;</span>))
+</span></span><span class="line"><span class="cl">     <span class="k">OR</span> ObjectName<span class="o">=</span><span class="s">&#34;*\\Windows Defender\\Exclusions\\*&#34;</span> <span class="k">OR</span> (ObjectName<span class="o">=</span><span class="s">&#34;*WDigest*&#34;</span> ObjectValueName<span class="o">=</span><span class="s">&#34;UseLogonCredential&#34;</span>))
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">table</span> _time, host, SubjectUserName, ProcessName, ObjectName, ObjectValueName, OldValue, NewValue
+</span></span></code></pre></div>
+<figcaption>Modifications de valeurs de sécurité</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Les GPO réappliquent régulièrement les mêmes valeurs (<code>svchost.exe</code> ou <code>gpsvc</code>) : l&rsquo;ancienne et la nouvelle valeur sont alors identiques.</li>
+<li>Les déploiements d&rsquo;antivirus et de logiciels métier ajoutent des exclusions Defender.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4663/">4663</a> — accès à une clé de registre</li>
+<li><a href="/windows/4656/">4656</a> — demande d&rsquo;accès à une clé</li>
+<li><a href="/windows/4794/">4794</a> — mot de passe DSRM défini</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4657" target="_blank" rel="noopener">Microsoft Learn — 4657: A registry value was modified</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_net_ntlm_downgrade.yml" target="_blank" rel="noopener">SigmaHQ — win_security_net_ntlm_downgrade.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

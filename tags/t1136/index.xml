@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1136 on NOTES.6R3G.FR</title>
+		<link>/tags/t1136/</link>
+		<description>Recent content in T1136 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1136/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4720 — A user account was created</title>
+				<link>/windows/4720/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4720/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4720 est enregistré à la création d&amp;rsquo;un compte utilisateur :&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;pour un &lt;strong&gt;compte de domaine&lt;/strong&gt;, sur le contrôleur de domaine qui a traité la création ;&lt;/li&gt;&#xA;&lt;li&gt;pour un &lt;strong&gt;compte local&lt;/strong&gt;, sur la machine elle-même.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;La création d&amp;rsquo;un compte est rare et presque toujours faite par un nombre réduit d&amp;rsquo;administrateurs ou d&amp;rsquo;outils de provisionnement : c&amp;rsquo;est un événement à faible volume et à forte valeur, à surveiller en continu.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4726 — A user account was deleted</title>
+				<link>/windows/4726/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4726/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;em&gt;Aucune règle SigmaHQ n&amp;rsquo;utilise cet événement ; la règle Sigma de cette note est propre à ce site.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;4726 est enregistré quand un compte utilisateur est supprimé : sur le contrôleur de domaine pour un compte de domaine, sur la machine elle-même pour un compte local. L&amp;rsquo;événement donne le nom et le SID du compte supprimé et l&amp;rsquo;auteur de la suppression.&lt;/p&gt;&#xA;&lt;p&gt;Une suppression seule est banale (départ d&amp;rsquo;un collaborateur, nettoyage). Trois situations méritent l&amp;rsquo;attention : un compte &lt;strong&gt;créé puis supprimé&lt;/strong&gt; en peu de temps (compte de rebond effacé après usage), la suppression de comptes &lt;strong&gt;d&amp;rsquo;administration&lt;/strong&gt;, et les suppressions &lt;strong&gt;en masse&lt;/strong&gt;, qui accompagnent parfois un rançongiciel ou un sabotage pour retarder la reprise.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

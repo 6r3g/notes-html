@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4624 — An account was successfully logged on | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Ouverture de session réussie : qui s&#39;est connecté, d&#39;où, comment et avec quels privilèges.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4624 — An account was successfully logged on</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/t1078/">#T1078</a></li>
+  <li><a href="/tags/t1021/">#T1021</a></li>
+  <li><a href="/tags/t1550.002/">#T1550.002</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>Windows enregistre 4624 chaque fois qu&rsquo;une session est ouverte sur la machine : connexion au clavier, accès à un partage réseau, session RDP, démarrage d&rsquo;un service ou d&rsquo;une tâche planifiée. L&rsquo;événement est écrit <strong>sur la machine à laquelle on se connecte</strong>, pas sur celle d&rsquo;où part la connexion (voir <a href="/windows/4648/">4648</a> pour ce côté-là).</p>
+<p>C&rsquo;est l&rsquo;événement de base de toute enquête : il relie un compte, une adresse source, un type de connexion et un identifiant de session (<code>TargetLogonId</code>) que l&rsquo;on retrouve ensuite dans les autres événements de la session, par exemple <a href="/windows/4688/">4688</a> pour les processus lancés.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Logon/Logoff</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Logon (<code>{0CCE9215-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès et échec, sur toutes les machines</td></tr>
+<tr><td>Volume</td><td>Faible sur les postes, moyen à élevé sur les contrôleurs de domaine et les serveurs de fichiers</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9215-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des ouvertures de session</figcaption>
+</figure><p>Par GPO : <em>Configuration ordinateur › Stratégies › Paramètres Windows › Paramètres de sécurité › Configuration avancée de la stratégie d&rsquo;audit › Ouverture/Fermeture de session › Auditer l&rsquo;ouverture de session</em>.</p>
+<aside class="note note-note" role="note">
+<p class="note-label"><strong>GUID plutôt que nom</strong></p>
+<p>Les noms de sous-catégories affichés par <code>auditpol</code> sont traduits selon la langue de Windows (« Ouvrir la session » sur un système français). Le GUID fonctionne partout.</p>
+</aside><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>TargetUserName</code>, <code>TargetDomainName</code>, <code>TargetUserSid</code></td><td>Compte qui ouvre la session</td></tr>
+<tr><td><code>TargetLogonId</code></td><td>Identifiant de session, à corréler avec 4688, 4634, 4672…</td></tr>
+<tr><td><code>LogonType</code></td><td>Manière dont la session est ouverte (tableau ci-dessous)</td></tr>
+<tr><td><code>IpAddress</code>, <code>IpPort</code>, <code>WorkstationName</code></td><td>Origine de la connexion (vide ou <code>-</code> pour une connexion locale)</td></tr>
+<tr><td><code>LogonProcessName</code>, <code>AuthenticationPackageName</code></td><td><code>NtLmSsp</code>/<code>NTLM</code>, <code>Kerberos</code>, <code>Negotiate</code>, <code>Advapi</code>…</td></tr>
+<tr><td><code>LmPackageName</code></td><td>Version de NTLM : <code>NTLM V1</code> est à proscrire</td></tr>
+<tr><td><code>KeyLength</code></td><td>Longueur de la clé de session NTLM (0 si aucune)</td></tr>
+<tr><td><code>ElevatedToken</code></td><td><code>%%1842</code> : la session dispose d&rsquo;un jeton administrateur</td></tr>
+<tr><td><code>RestrictedAdminMode</code></td><td>Connexion RDP en mode « Restricted Admin »</td></tr>
+<tr><td><code>VirtualAccount</code></td><td>Compte virtuel (comptes de service gérés…)</td></tr>
+<tr><td><code>ProcessName</code></td><td>Processus à l&rsquo;origine de la demande d&rsquo;ouverture de session</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>LogonType</th><th>Nom</th><th>Exemple</th></tr>
+</thead>
+<tbody>
+<tr><td>2</td><td>Interactive</td><td>Ouverture de session au clavier ou via <code>runas</code></td></tr>
+<tr><td>3</td><td>Network</td><td>Partage SMB, <code>net use</code>, WinRM, accès distant à une ressource</td></tr>
+<tr><td>4</td><td>Batch</td><td>Tâche planifiée</td></tr>
+<tr><td>5</td><td>Service</td><td>Démarrage d&rsquo;un service</td></tr>
+<tr><td>7</td><td>Unlock</td><td>Déverrouillage de la session</td></tr>
+<tr><td>8</td><td>NetworkCleartext</td><td>Mot de passe transmis en clair (IIS en Basic, par exemple)</td></tr>
+<tr><td>9</td><td>NewCredentials</td><td><code>runas /netonly</code> : identité différente pour le réseau seulement</td></tr>
+<tr><td>10</td><td>RemoteInteractive</td><td>RDP</td></tr>
+<tr><td>11</td><td>CachedInteractive</td><td>Connexion avec des identifiants en cache, sans contrôleur de domaine</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Connexions RDP</strong> (<code>LogonType</code> 10) : à qui, depuis où, à quelle heure. Une connexion RDP vers un serveur depuis un poste utilisateur, ou en dehors des heures habituelles, mérite une vérification.</li>
+<li><strong>Mouvement latéral</strong> : un même compte qui ouvre des sessions réseau (<code>LogonType</code> 3) sur de nombreuses machines en peu de temps.</li>
+<li><strong>Comptes à privilèges</strong> : toute session d&rsquo;un compte d&rsquo;administration du domaine sur une machine qui n&rsquo;est pas un contrôleur de domaine ou un poste d&rsquo;administration dédié.</li>
+<li><strong>NTLMv1 et texte clair</strong> : <code>LmPackageName = &quot;NTLM V1&quot;</code> ou <code>LogonType = 8</code> révèlent des protocoles faibles à éliminer.</li>
+<li><strong>Corrélation</strong> : <code>TargetLogonId</code> permet de retrouver tous les processus (<a href="/windows/4688/">4688</a>) et les privilèges spéciaux (<a href="/windows/4672/">4672</a>) de la session.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4624</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1078/" target="_blank" rel="noopener">T1078</a> Valid Accounts</td><td>Connexion réussie avec un compte légitime volé ou deviné, souvent après une série de <a href="/windows/4625/">4625</a></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1021/001/" target="_blank" rel="noopener">T1021.001</a> Remote Desktop Protocol</td><td><code>LogonType</code> 10 depuis une source inhabituelle</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1021/002/" target="_blank" rel="noopener">T1021.002</a> SMB/Windows Admin Shares</td><td><code>LogonType</code> 3 suivi de l&rsquo;accès à <code>ADMIN$</code> ou <code>C$</code> (5140) et de la création d&rsquo;un service (7045, 4697)</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1550/002/" target="_blank" rel="noopener">T1550.002</a> Pass the Hash</td><td><code>LogonType</code> 3 en NTLM depuis une machine où le compte ne travaille pas ; <code>LogonType</code> 9 avec <code>LogonProcessName = seclogo</code> quand l&rsquo;outil injecte le hachage dans une nouvelle session locale</td></tr>
+</tbody>
+</table>
+</div>
+<p>L&rsquo;attaquant cherche à se fondre dans le bruit : un compte de service qui se connecte en interactif, ou un compte utilisateur actif sur un serveur où il n&rsquo;a jamais travaillé, sont souvent plus parlants que le volume.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4624</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-1</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="nv">$d</span><span class="p">.</span><span class="py">LogonType</span> <span class="o">-eq</span> <span class="s1">&#39;10&#39;</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">      <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">User</span> <span class="p">=</span> <span class="s2">&#34;</span><span class="p">$(</span><span class="nv">$d</span><span class="p">.</span><span class="n">TargetDomainName</span><span class="p">)</span><span class="s2">\</span><span class="p">$(</span><span class="nv">$d</span><span class="p">.</span><span class="n">TargetUserName</span><span class="p">)</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">        <span class="n">Source</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">IpAddress</span><span class="p">;</span> <span class="n">Workstation</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">WorkstationName</span><span class="p">;</span> <span class="n">LogonId</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">TargetLogonId</span>
+</span></span><span class="line"><span class="cl">      <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span></span></span></code></pre></div>
+<figcaption>Connexions RDP des dernières 24 heures</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> EventID <span class="o">==</span> <span class="m">4624</span> <span class="k">and</span> LogonType <span class="o">==</span> <span class="m">3</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TargetUserName <span class="o">!</span><span class="k">endswith</span> <span class="s">&#34;$&#34;</span> <span class="k">and</span> TargetUserName <span class="o">!=</span> <span class="s">&#34;ANONYMOUS LOGON&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Machines <span class="o">=</span> <span class="nf">dcount</span>(Computer), Sources <span class="o">=</span> <span class="nf">make_set</span>(IpAddress, <span class="m">20</span>)
+</span></span><span class="line"><span class="cl">    <span class="k">by</span> TargetDomainName, TargetUserName, <span class="nf">bin</span>(TimeGenerated, <span class="m">1h</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Machines <span class="o">&gt;</span> <span class="m">10</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Machines <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Comptes qui ouvrent des sessions réseau sur de nombreuses machines</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4624&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.LogonType</span> <span class="k">in</span> [<span class="m">3</span>, <span class="m">10</span>]
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">not</span> <span class="na">action.properties.TargetUserName</span> <span class="k">endswith</span> <span class="s">&#39;$&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Connexions <span class="o">=</span> <span class="nf">count</span>(), Machines <span class="o">=</span> <span class="nf">count_distinct</span>(<span class="na">host.hostname</span>) <span class="k">by</span> <span class="na">action.properties.TargetUserName</span>, <span class="na">action.properties.IpAddress</span>, <span class="na">action.properties.LogonType</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Machines <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Connexions réseau et RDP par compte et source</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">RDP logon from a public IP address</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">37ae87be-8fab-41c6-9799-85b169abf1f2</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">Successful RDP logon (type 10) whose source is not a private address.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4624</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.lateral-movement</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.t1021.001</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4624</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">LogonType</span><span class="p">:</span><span class="w"> </span><span class="m">10</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_private</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">IpAddress|cidr</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;10.0.0.0/8&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;172.16.0.0/12&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;192.168.0.0/16&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;127.0.0.0/8&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;::1/128&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;fe80::/10&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;fc00::/7&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection and not filter_private</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Bastion or remote access gateway exposed on purpose</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>Connexion RDP depuis une adresse publique</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4624</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> count <span class="nf">dc</span>(Computer) <span class="k">as</span> machines <span class="nf">values</span>(LogonType) <span class="k">as</span> types <span class="k">by</span> TargetUserName, IpAddress
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">sort</span> - machines
+</span></span></code></pre></div>
+<figcaption>Sessions par type et par source</figcaption>
+</figure><p>Les noms de champs supposent le Splunk Add-on for Microsoft Windows avec <code>renderXml = true</code> ; adaptez l&rsquo;index à votre déploiement.</p>
+<h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Les comptes machine (<code>NOM$</code>), <code>SYSTEM</code>, <code>LOCAL SERVICE</code> et <code>NETWORK SERVICE</code> génèrent l&rsquo;essentiel du volume : filtrez-les avant toute recherche de comportement utilisateur.</li>
+<li><code>ANONYMOUS LOGON</code> en <code>LogonType</code> 3 est fréquent sur les anciens systèmes et certains équipements, mais doit rester rare.</li>
+<li>Les outils d&rsquo;administration, d&rsquo;inventaire et les antivirus ouvrent de nombreuses sessions réseau légitimes : établissez une liste de comptes de service connus.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4625/">4625</a> — échec d&rsquo;ouverture de session</li>
+<li><a href="/windows/4688/">4688</a> — processus créés pendant la session (<code>TargetLogonId</code>)</li>
+<li><a href="/windows/4648/">4648</a> — ouverture de session avec des identifiants explicites (côté client)</li>
+<li><a href="/windows/4634/">4634</a> / <a href="/windows/4647/">4647</a> — fermeture de session</li>
+<li><a href="/windows/4672/">4672</a> — privilèges spéciaux attribués à la session</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4624" target="_blank" rel="noopener">Microsoft Learn — 4624(S): An account was successfully logged on</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

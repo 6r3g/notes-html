@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4625 — An account failed to log on | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Échec d&#39;ouverture de session : mot de passe erroné, compte inconnu, verrouillé ou désactivé.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">4625 — An account failed to log on</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/logon/">#logon</a></li>
+  <li><a href="/tags/account-lockout/">#account-lockout</a></li>
+  <li><a href="/tags/t1110/">#T1110</a></li>
+  <li><a href="/tags/t1110.001/">#T1110.001</a></li>
+  <li><a href="/tags/t1110.003/">#T1110.003</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>4625 est enregistré à chaque ouverture de session refusée, <strong>sur la machine qui a traité la demande</strong> : le serveur visé pour une connexion réseau, le poste lui-même pour une connexion au clavier. Pour un compte de domaine authentifié en NTLM, le contrôleur de domaine enregistre en plus 4776, et en Kerberos 4771.</p>
+<p>Le couple <code>Status</code> / <code>SubStatus</code> donne la raison précise de l&rsquo;échec, ce qui permet de distinguer une faute de frappe d&rsquo;une attaque par force brute ou par pulvérisation de mots de passe.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Logon/Logoff</td></tr>
+<tr><td>Sous-catégories</td><td>Audit Logon (<code>{0CCE9215-69AE-11D9-BED3-505054503030}</code>) et Audit Account Lockout (<code>{0CCE9217-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Échec (et succès pour Logon), sur toutes les machines</td></tr>
+<tr><td>Volume</td><td>Faible, sauf en cas d&rsquo;attaque ou de mot de passe en cache obsolète</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9215-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span>
+</span></span><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9217-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">failure</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des échecs d&#39;ouverture de session</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>TargetUserName</code>, <code>TargetDomainName</code></td><td>Compte visé ; <code>TargetUserSid</code> vaut <code>S-1-0-0</code> (NULL SID) quand le compte n&rsquo;est pas résolu</td></tr>
+<tr><td><code>Status</code>, <code>SubStatus</code></td><td>Raison de l&rsquo;échec (tableau ci-dessous)</td></tr>
+<tr><td><code>LogonType</code></td><td>Type de connexion tenté (mêmes valeurs que <a href="/windows/4624/">4624</a>)</td></tr>
+<tr><td><code>IpAddress</code>, <code>WorkstationName</code></td><td>Origine de la tentative</td></tr>
+<tr><td><code>AuthenticationPackageName</code>, <code>LogonProcessName</code></td><td>NTLM, Kerberos, Negotiate…</td></tr>
+<tr><td><code>ProcessName</code></td><td>Processus local à l&rsquo;origine de la tentative (connexions locales)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Code</th><th>Signification</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0xC000006D</code></td><td>Échec générique ; le détail est dans <code>SubStatus</code></td></tr>
+<tr><td><code>0xC0000064</code></td><td>Compte inexistant</td></tr>
+<tr><td><code>0xC000006A</code></td><td>Mot de passe erroné pour un compte existant</td></tr>
+<tr><td><code>0xC0000234</code></td><td>Compte verrouillé</td></tr>
+<tr><td><code>0xC0000072</code></td><td>Compte désactivé</td></tr>
+<tr><td><code>0xC0000193</code></td><td>Compte expiré</td></tr>
+<tr><td><code>0xC0000071</code></td><td>Mot de passe expiré</td></tr>
+<tr><td><code>0xC0000224</code></td><td>Changement de mot de passe obligatoire</td></tr>
+<tr><td><code>0xC000006F</code></td><td>Connexion en dehors des heures autorisées</td></tr>
+<tr><td><code>0xC0000070</code></td><td>Connexion depuis une machine non autorisée</td></tr>
+<tr><td><code>0xC000015B</code></td><td>Type d&rsquo;ouverture de session non accordé au compte</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Force brute</strong> : de nombreux échecs sur <strong>un</strong> compte, souvent avec <code>SubStatus = 0xC000006A</code>, puis éventuellement un verrouillage (<code>0xC0000234</code>).</li>
+<li><strong>Pulvérisation de mots de passe</strong> : peu d&rsquo;échecs par compte mais sur <strong>beaucoup</strong> de comptes, depuis une même source.</li>
+<li><strong>Énumération</strong> : une rafale de <code>0xC0000064</code> (compte inexistant) révèle quelqu&rsquo;un qui teste une liste de noms d&rsquo;utilisateurs.</li>
+<li><strong>Succès après échecs</strong> : une série de 4625 suivie d&rsquo;un <a href="/windows/4624/">4624</a> pour le même compte et la même source signale un mot de passe trouvé.</li>
+<li><strong>Comptes désactivés ou expirés</strong> : une tentative sur un ancien compte peut venir d&rsquo;un ancien collaborateur ou d&rsquo;un script oublié.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 4625</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1110/001/" target="_blank" rel="noopener">T1110.001</a> Password Guessing</td><td>Échecs répétés sur un même compte</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1110/003/" target="_blank" rel="noopener">T1110.003</a> Password Spraying</td><td>Un ou deux échecs par compte, sur de nombreux comptes, depuis une même source</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1110/" target="_blank" rel="noopener">T1110</a> Brute Force (énumération)</td><td><code>SubStatus = 0xC0000064</code> en série</td></tr>
+</tbody>
+</table>
+</div>
+<p>Pour éviter le verrouillage, un attaquant espace ses tentatives et reste sous le seuil de la politique de mot de passe : la détection doit donc regarder le nombre de comptes visés par source, sur une fenêtre longue (plusieurs heures), et pas seulement le nombre d&rsquo;échecs par compte.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">4625</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-1</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">User</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">TargetUserName</span><span class="p">;</span> <span class="n">Source</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">IpAddress</span><span class="p">;</span> <span class="n">SubStatus</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">SubStatus</span><span class="p">;</span> <span class="nb">Type </span><span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">LogonType</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Group-Object</span> <span class="n">User</span><span class="p">,</span> <span class="n">Source</span><span class="p">,</span> <span class="n">SubStatus</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Count</span> <span class="n">-Descending</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Select-Object</span> <span class="n">Count</span><span class="p">,</span> <span class="n">Name</span> <span class="n">-First</span> <span class="mf">20</span></span></span></code></pre></div>
+<figcaption>Échecs par compte, source et raison</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> EventID <span class="o">==</span> <span class="m">4625</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Comptes <span class="o">=</span> <span class="nf">dcount</span>(TargetUserName), Echecs <span class="o">=</span> <span class="nf">count</span>(),
+</span></span><span class="line"><span class="cl">    Exemples <span class="o">=</span> <span class="nf">make_set</span>(TargetUserName, <span class="m">10</span>)
+</span></span><span class="line"><span class="cl">    <span class="k">by</span> IpAddress, <span class="nf">bin</span>(TimeGenerated, <span class="m">1h</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Comptes <span class="o">&gt;=</span> <span class="m">10</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Comptes <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Pulvérisation de mots de passe : une source, beaucoup de comptes</figcaption>
+</figure><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">let</span> echecs <span class="o">=</span> SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4625</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Echecs <span class="o">=</span> <span class="nf">count</span>(), Dernier <span class="o">=</span> <span class="nf">max</span>(TimeGenerated) <span class="k">by</span> TargetUserName, IpAddress
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Echecs <span class="o">&gt;=</span> <span class="m">5</span>;
+</span></span><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">4624</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">join</span> <span class="k">kind</span><span class="o">=</span><span class="k">inner</span> echecs <span class="k">on</span> TargetUserName, IpAddress
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="k">between</span> (Dernier .. (Dernier <span class="o">+</span> <span class="m">30m</span>))
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, TargetUserName, IpAddress, Computer, LogonType, Echecs
+</span></span></code></pre></div>
+<figcaption>Mot de passe trouvé : échecs puis succès pour le même compte et la même source</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;4625&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Comptes <span class="o">=</span> <span class="nf">count_distinct</span>(<span class="na">action.properties.TargetUserName</span>), Exemples <span class="o">=</span> <span class="nf">make_set</span>(<span class="na">action.properties.TargetUserName</span>) <span class="k">by</span> <span class="na">action.properties.IpAddress</span>, <span class="nf">bin</span>(timestamp, <span class="m">1h</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Comptes <span class="o">&gt;=</span> <span class="m">10</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">order</span> <span class="k">by</span> Comptes <span class="k">desc</span>
+</span></span></code></pre></div>
+<figcaption>Pulvérisation : une source, beaucoup de comptes</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Password spraying from a single source</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">7292d2fc-091c-446d-8e1e-9b54da20ba93</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">Failed logons for many different accounts from the same source address.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4625</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.credential-access</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">attack.t1110.003</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">4625</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">filter_local</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">IpAddress</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;-&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;127.0.0.1&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s1">&#39;::1&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection and not filter_local</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Vulnerability scanners</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">Misconfigured application looping over service accounts</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">medium</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nn">---</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Password spraying from a single source (count)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">2a8dc2d6-0f53-480e-a83b-f401df68e5df</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">experimental</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">correlation</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l">value_count</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">rules</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">7292d2fc-091c-446d-8e1e-9b54da20ba93</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">group-by</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">IpAddress</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">timespan</span><span class="p">:</span><span class="w"> </span><span class="l">1h</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">condition</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">gte</span><span class="p">:</span><span class="w"> </span><span class="m">10</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">field</span><span class="p">:</span><span class="w"> </span><span class="l">TargetUserName</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>Pulvérisation de mots de passe depuis une même source</figcaption>
+</figure><p>La seconde partie utilise les règles de corrélation de Sigma (spécification 2.0) : elle se déclenche à partir de 10 comptes différents visés par la même adresse en une heure.</p>
+<h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">4625</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">bin</span> _time <span class="k">span</span><span class="o">=</span><span class="m">1h</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> <span class="nf">dc</span>(TargetUserName) <span class="k">as</span> comptes count <span class="k">as</span> echecs <span class="nf">values</span>(SubStatus) <span class="k">as</span> raisons <span class="k">by</span> _time, IpAddress
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> comptes <span class="o">&gt;=</span> <span class="m">10</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">sort</span> - comptes
+</span></span></code></pre></div>
+<figcaption>Comptes visés par source</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Un mot de passe changé mais resté enregistré ailleurs (téléphone, lecteur réseau, service, tâche planifiée) produit des échecs réguliers et un verrouillage : <code>ProcessName</code> et <code>WorkstationName</code> aident à trouver la source.</li>
+<li>Les scanners de vulnérabilités et certains outils de supervision testent des comptes par défaut.</li>
+<li><code>IpAddress</code> vaut <code>-</code> pour les tentatives locales : ce sont souvent des erreurs de saisie au clavier ou de l&rsquo;élévation UAC (<code>consent.exe</code>).</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/4624/">4624</a> — ouverture de session réussie</li>
+<li><a href="/windows/4740/">4740</a> — compte verrouillé (sur le contrôleur de domaine)</li>
+<li><a href="/windows/4771/">4771</a> — échec de pré-authentification Kerberos</li>
+<li><a href="/windows/4776/">4776</a> — validation d&rsquo;identifiants NTLM (sur le contrôleur de domaine)</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4625" target="_blank" rel="noopener">Microsoft Learn — 4625(F): An account failed to log on</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

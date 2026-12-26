@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5136 — A directory service object was modified | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Attribut d&#39;un objet Active Directory modifié, avec ancienne et nouvelle valeur : shadow credentials, RBCD, GPO, SPN, ACL.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">5136 — A directory service object was modified</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/ds-changes/">#ds-changes</a></li>
+  <li><a href="/tags/persistence/">#persistence</a></li>
+  <li><a href="/tags/t1098/">#T1098</a></li>
+  <li><a href="/tags/t1484.001/">#T1484.001</a></li>
+  <li><a href="/tags/t1556/">#T1556</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>5136 est enregistré sur le contrôleur de domaine pour chaque attribut modifié sur un objet de l&rsquo;annuaire dont la SACL audite l&rsquo;écriture. Une modification produit deux événements (<code>OperationType = %%14675</code> valeur supprimée, puis <code>%%14674</code> valeur ajoutée), reliés par <code>OpCorrelationID</code>.</p>
+<p>C&rsquo;est l&rsquo;événement le plus riche pour les attaques sur l&rsquo;annuaire : il montre l&rsquo;attribut exact et sa nouvelle valeur. Les attaques qui ne laissent rien dans les événements de gestion des comptes y apparaissent : <em>shadow credentials</em> (<code>msDS-KeyCredentialLink</code>), RBCD (<code>msDS-AllowedToActOnBehalfOfOtherIdentity</code>), SPN ajouté pour un kerberoasting ciblé, modification de GPO ou d&rsquo;ACL.</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>DS Access</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Directory Service Changes (<code>{0CCE923C-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Prérequis</td><td>SACL d&rsquo;audit en écriture sur les objets ou les partitions surveillés</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès, sur les contrôleurs de domaine</td></tr>
+<tr><td>Volume</td><td>Moyen à élevé selon les SACL</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE923C-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des modifications de l&#39;annuaire</figcaption>
+</figure><p>Cet événement n&rsquo;est produit que pour les objets dont la <strong>SACL</strong> (liste de contrôle d&rsquo;accès système) demande l&rsquo;audit de l&rsquo;opération : activer la sous-catégorie ne suffit pas, il faut aussi poser des entrées d&rsquo;audit sur les objets à surveiller, de préférence par stratégie de groupe.</p>
+<h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SubjectUserName</code>, <code>SubjectLogonId</code></td><td>Auteur de la modification</td></tr>
+<tr><td><code>ObjectDN</code>, <code>ObjectGUID</code>, <code>ObjectClass</code></td><td>Objet modifié</td></tr>
+<tr><td><code>AttributeLDAPDisplayName</code></td><td>Attribut modifié</td></tr>
+<tr><td><code>AttributeValue</code></td><td>Valeur ajoutée ou supprimée</td></tr>
+<tr><td><code>OperationType</code></td><td><code>%%14674</code> valeur ajoutée, <code>%%14675</code> valeur supprimée</td></tr>
+<tr><td><code>OpCorrelationID</code></td><td>Relie les événements d&rsquo;une même modification</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Attribut</th><th>Attaque</th></tr>
+</thead>
+<tbody>
+<tr><td><code>msDS-KeyCredentialLink</code></td><td><em>Shadow credentials</em> : authentification PKINIT au nom du compte</td></tr>
+<tr><td><code>msDS-AllowedToActOnBehalfOfOtherIdentity</code></td><td>Délégation contrainte basée sur les ressources (RBCD)</td></tr>
+<tr><td><code>servicePrincipalName</code> (sur un utilisateur)</td><td>Kerberoasting ciblé</td></tr>
+<tr><td><code>nTSecurityDescriptor</code></td><td>Modification d&rsquo;ACL (octroi de DCSync, GenericAll)</td></tr>
+<tr><td><code>gPCFileSysPath</code>, <code>gPCMachineExtensionNames</code>, <code>versionNumber</code></td><td>Modification de GPO (tâche planifiée, script, droits)</td></tr>
+<tr><td><code>msDS-AllowedToDelegateTo</code></td><td>Délégation contrainte</td></tr>
+<tr><td><code>scriptPath</code></td><td>Script d&rsquo;ouverture de session</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>Attributs du tableau</strong> : toute modification par un compte qui n&rsquo;est pas un administrateur connu ou un compte de service attendu.</li>
+<li><strong>AdminSDHolder</strong> : modification de l&rsquo;objet <code>CN=AdminSDHolder,CN=System,…</code>, dont l&rsquo;ACL est recopiée sur tous les comptes protégés.</li>
+<li><strong>GPO liées aux contrôleurs de domaine</strong> : modification de la stratégie par défaut des contrôleurs de domaine ou de la stratégie de domaine par défaut.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 5136</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1556/" target="_blank" rel="noopener">T1556</a> Modify Authentication Process</td><td><em>Shadow credentials</em> sur <code>msDS-KeyCredentialLink</code></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1098/" target="_blank" rel="noopener">T1098</a> Account Manipulation</td><td>RBCD, SPN, délégation, ACL</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1484/001/" target="_blank" rel="noopener">T1484.001</a> Group Policy Modification</td><td>GPO modifiée pour exécuter du code</td></tr>
+</tbody>
+</table>
+</div>
+<p>Whisker, pyWhisker et Certipy (<code>shadow</code>) ajoutent une clé à <code>msDS-KeyCredentialLink</code> ; Impacket <code>rbcd.py</code> écrit <code>msDS-AllowedToActOnBehalfOfOtherIdentity</code> ; SharpGPOAbuse modifie les GPO.</p>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">5136</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-7</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">By</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">SubjectUserName</span><span class="p">;</span> <span class="n">Object</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">ObjectDN</span><span class="p">;</span> <span class="n">Attribute</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">AttributeLDAPDisplayName</span><span class="p">;</span> <span class="n">Op</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">OperationType</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="py">Attribute</span> <span class="n">-in</span> <span class="s1">&#39;msDS-KeyCredentialLink&#39;</span><span class="p">,</span> <span class="s1">&#39;msDS-AllowedToActOnBehalfOfOtherIdentity&#39;</span><span class="p">,</span> <span class="s1">&#39;servicePrincipalName&#39;</span><span class="p">,</span> <span class="s1">&#39;nTSecurityDescriptor&#39;</span><span class="p">,</span> <span class="s1">&#39;gPCMachineExtensionNames&#39;</span><span class="p">,</span> <span class="s1">&#39;msDS-AllowedToDelegateTo&#39;</span><span class="p">,</span> <span class="s1">&#39;scriptPath&#39;</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Format-Table</span> <span class="n">-AutoSize</span></span></span></code></pre></div>
+<figcaption>Modifications d&#39;attributs sensibles</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><p><code>AttributeLDAPDisplayName</code>, <code>ObjectDN</code> et <code>AttributeValue</code> ne sont pas des colonnes de <code>SecurityEvent</code> : on les extrait de <code>EventData</code>.</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">let</span> sensibles <span class="o">=</span> <span class="nf">dynamic</span>([<span class="s">&#34;msDS-KeyCredentialLink&#34;</span>, <span class="s">&#34;msDS-AllowedToActOnBehalfOfOtherIdentity&#34;</span>, <span class="s">&#34;servicePrincipalName&#34;</span>,
+</span></span><span class="line"><span class="cl">    <span class="s">&#34;nTSecurityDescriptor&#34;</span>, <span class="s">&#34;gPCMachineExtensionNames&#34;</span>, <span class="s">&#34;msDS-AllowedToDelegateTo&#34;</span>, <span class="s">&#34;scriptPath&#34;</span>]);
+</span></span><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">5136</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> Attribut <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;AttributeLDAPDisplayName&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData),
+</span></span><span class="line"><span class="cl">         Objet <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;ObjectDN&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData),
+</span></span><span class="line"><span class="cl">         Classe <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;ObjectClass&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> Attribut <span class="k">in</span> (sensibles)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="nf">not</span>(Attribut <span class="o">==</span> <span class="s">&#34;servicePrincipalName&#34;</span> <span class="k">and</span> Classe <span class="o">==</span> <span class="s">&#34;computer&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">project</span> TimeGenerated, Computer, SubjectUserName, Objet, Classe, Attribut, OperationType
+</span></span></code></pre></div>
+<figcaption>Modifications d&#39;attributs sensibles</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">7d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;5136&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.AttributeLDAPDisplayName</span> <span class="k">in</span> [<span class="s">&#39;msDS-KeyCredentialLink&#39;</span>, <span class="s">&#39;msDS-AllowedToActOnBehalfOfOtherIdentity&#39;</span>, <span class="s">&#39;servicePrincipalName&#39;</span>, <span class="s">&#39;nTSecurityDescriptor&#39;</span>, <span class="s">&#39;gPCMachineExtensionNames&#39;</span>, <span class="s">&#39;msDS-AllowedToDelegateTo&#39;</span>, <span class="s">&#39;scriptPath&#39;</span>]
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">not</span> (<span class="na">action.properties.AttributeLDAPDisplayName</span> <span class="o">==</span> <span class="s">&#39;servicePrincipalName&#39;</span> <span class="k">and</span> <span class="na">action.properties.ObjectClass</span> <span class="o">==</span> <span class="s">&#39;computer&#39;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">select</span> timestamp, <span class="na">host.hostname</span>, <span class="na">action.properties.SubjectUserName</span>, <span class="na">action.properties.ObjectDN</span>, <span class="na">action.properties.ObjectClass</span>, <span class="na">action.properties.AttributeLDAPDisplayName</span>, <span class="na">action.properties.OperationType</span>
+</span></span></code></pre></div>
+<figcaption>Modifications d&#39;attributs sensibles</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règles SigmaHQ qui utilisent 5136 (11) :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_alert_ad_user_backdoors.yml" target="_blank" rel="noopener">Active Directory User Backdoors</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_gpo_scheduledtasks.yml" target="_blank" rel="noopener">Persistence and Execution at Scale via GPO Scheduled Task</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_possible_shadow_credentials_added.yml" target="_blank" rel="noopener">Possible Shadow Credentials Added</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_kerberos_coercion_via_dns_object.yml" target="_blank" rel="noopener">Potential Kerberos Coercion by Spoofing SPNs via DNS Manipulation</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_account_backdoor_dcsync_rights.yml" target="_blank" rel="noopener">Powerview Add-DomainObjectAcl DCSync AD Extend Right</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_ldap_dataexchange.yml" target="_blank" rel="noopener">Suspicious LDAP-Attributes Used</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_group_policy_abuse_privilege_addition.yml" target="_blank" rel="noopener">Group Policy Abuse for Privilege Addition</a></td><td>medium</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_possible_dc_shadow.yml" target="_blank" rel="noopener">Possible DC Shadow Attack</a></td><td>medium</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_group_policy_startup_script_added_to_gpo.yml" target="_blank" rel="noopener">Startup/Logon Script Added to Group Policy Object</a></td><td>medium</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_default_domain_gpo_modification.yml" target="_blank" rel="noopener">Windows Default Domain GPO Modification</a></td><td>medium</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules-placeholder/windows/builtin/security/win_security_modification_of_msds_dmsa_link_attribute.yml" target="_blank" rel="noopener">msDS-ManagedAccountPrecededByLink Attribute Modified</a></td><td>medium</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Possible Shadow Credentials Added</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">f598ea0c-c25a-4f72-a219-50c44411c791</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">Detects possible addition of shadow credentials to an active directory object.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://www.elastic.co/guide/en/security/8.4/potential-shadow-credentials-added-to-ad-object.html</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://cyberstoph.org/posts/2022/03/detecting-shadow-credentials/</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://twitter.com/SBousseaden/status/1581300963650187264?</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">author</span><span class="p">:</span><span class="w"> </span><span class="l">Nasreddine Bencherchali (Nextron Systems), Elastic (idea)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="ld">2022-10-17</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.persistence</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.credential-access</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.defense-impairment</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.t1556</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">definition</span><span class="p">:</span><span class="w"> </span><span class="l">The &#34;Audit Directory Service Changes&#34; logging policy must be configured in order to receive events. Audit events are generated only for objects with configured system access control lists (SACLs). Audit events are generated only for objects with configured system access control lists (SACLs) and only when accessed in a manner that matches their SACL settings. This policy covers the following events ids - 5136, 5137, 5138, 5139, 5141. Note that the default policy does not cover User objects. For that a custom AuditRule need to be setup (See https://github.com/OTRF/Set-AuditRule)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">5136</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">AttributeLDAPDisplayName</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;msDS-KeyCredentialLink&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c"># If you experience a lot of FP you could uncomment the selection below</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c"># There could be other cases for other tooling add them accordingly</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c"># AttributeValue|contains: &#39;B:828&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c"># OperationType: &#39;%%14674&#39; # Value Added</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c"># As stated in the FP sections it&#39;s better to filter out the expected accounts that perform this operation to tighten the logic</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c"># Uncomment the filter below and add the account name (or any other specific field) accordingly</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c"># Don&#39;t forget to add it to the condition section below</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c"># filter:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c"># SubjectUserName: &#34;%name%&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Modifications in the msDS-KeyCredentialLink attribute can be done legitimately by the Azure AD Connect synchronization account or the ADFS service account. These accounts can be added as Exceptions. (From elastic FP section)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>Possible Shadow Credentials Added</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">5136</span>
+</span></span><span class="line"><span class="cl">    AttributeLDAPDisplayName <span class="k">IN</span> (<span class="s">&#34;msDS-KeyCredentialLink&#34;</span>, <span class="s">&#34;msDS-AllowedToActOnBehalfOfOtherIdentity&#34;</span>, <span class="s">&#34;nTSecurityDescriptor&#34;</span>, <span class="s">&#34;gPCMachineExtensionNames&#34;</span>, <span class="s">&#34;msDS-AllowedToDelegateTo&#34;</span>, <span class="s">&#34;scriptPath&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">table</span> _time, host, SubjectUserName, ObjectDN, ObjectClass, AttributeLDAPDisplayName, OperationType
+</span></span></code></pre></div>
+<figcaption>Modifications d&#39;attributs sensibles</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Entra Connect et Windows Hello for Business écrivent légitimement <code>msDS-KeyCredentialLink</code>.</li>
+<li>Les comptes d&rsquo;ordinateur mettent à jour leurs propres SPN lors des jonctions et renommages.</li>
+<li>Les éditions de GPO par les administrateurs modifient <code>versionNumber</code> et les extensions à chaque enregistrement.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/5137/">5137</a> — objet de l&rsquo;annuaire créé</li>
+<li><a href="/windows/4662/">4662</a> — opération sur un objet</li>
+<li><a href="/windows/4738/">4738</a> — compte utilisateur modifié</li>
+<li><a href="/windows/4742/">4742</a> — compte d&rsquo;ordinateur modifié</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-5136" target="_blank" rel="noopener">Microsoft Learn — 5136: A directory service object was modified</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_possible_shadow_credentials_added.yml" target="_blank" rel="noopener">SigmaHQ — win_security_susp_possible_shadow_credentials_added.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

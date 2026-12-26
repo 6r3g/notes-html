@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Special-Groups on NOTES.6R3G.FR</title>
+		<link>/tags/special-groups/</link>
+		<description>Recent content in Special-Groups on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/special-groups/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4964 — Special groups have been assigned to a new logon</title>
+				<link>/windows/4964/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4964/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4964 n&amp;rsquo;apparaît que si la fonction &lt;strong&gt;Special Groups&lt;/strong&gt; est configurée : l&amp;rsquo;administrateur déclare dans le registre une liste de SID de groupes sensibles, et chaque ouverture de session d&amp;rsquo;un membre de l&amp;rsquo;un de ces groupes produit un 4964 sur la machine concernée.&lt;/p&gt;&#xA;&lt;p&gt;C&amp;rsquo;est un moyen simple et peu bruyant de suivre l&amp;rsquo;utilisation des comptes les plus sensibles (Domain Admins, Enterprise Admins, groupes d&amp;rsquo;administration du niveau 0, comptes de service critiques), sans dépendre de la liste des privilèges comme &lt;a href=&#34;/windows/4672/&#34;&gt;4672&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

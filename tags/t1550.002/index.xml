@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1550.002 on NOTES.6R3G.FR</title>
+		<link>/tags/t1550.002/</link>
+		<description>Recent content in T1550.002 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1550.002/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4624 — An account was successfully logged on</title>
+				<link>/windows/4624/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4624/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Windows enregistre 4624 chaque fois qu&amp;rsquo;une session est ouverte sur la machine : connexion au clavier, accès à un partage réseau, session RDP, démarrage d&amp;rsquo;un service ou d&amp;rsquo;une tâche planifiée. L&amp;rsquo;événement est écrit &lt;strong&gt;sur la machine à laquelle on se connecte&lt;/strong&gt;, pas sur celle d&amp;rsquo;où part la connexion (voir &lt;a href=&#34;/windows/4648/&#34;&gt;4648&lt;/a&gt; pour ce côté-là).&lt;/p&gt;&#xA;&lt;p&gt;C&amp;rsquo;est l&amp;rsquo;événement de base de toute enquête : il relie un compte, une adresse source, un type de connexion et un identifiant de session (&lt;code&gt;TargetLogonId&lt;/code&gt;) que l&amp;rsquo;on retrouve ensuite dans les autres événements de la session, par exemple &lt;a href=&#34;/windows/4688/&#34;&gt;4688&lt;/a&gt; pour les processus lancés.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4776 — The computer attempted to validate the credentials for an account</title>
+				<link>/windows/4776/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4776/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4776 est écrit &lt;strong&gt;par l&amp;rsquo;autorité qui vérifie le mot de passe&lt;/strong&gt; lors d&amp;rsquo;une authentification NTLM : le contrôleur de domaine pour un compte de domaine, la machine elle-même pour un compte local (SAM). Il complète &lt;a href=&#34;/windows/4624/&#34;&gt;4624&lt;/a&gt; et &lt;a href=&#34;/windows/4625/&#34;&gt;4625&lt;/a&gt;, qui sont écrits sur le serveur visé.&lt;/p&gt;&#xA;&lt;p&gt;L&amp;rsquo;événement ne dit pas quel serveur était visé, mais il donne le nom de la machine cliente (&lt;code&gt;Workstation&lt;/code&gt;) et le code de résultat (&lt;code&gt;Status&lt;/code&gt;) : c&amp;rsquo;est la vue centralisée, sur les contrôleurs de domaine, de toutes les authentifications NTLM du domaine. Sur un domaine qui cherche à se débarrasser de NTLM, c&amp;rsquo;est aussi l&amp;rsquo;inventaire de ce qui l&amp;rsquo;utilise encore.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

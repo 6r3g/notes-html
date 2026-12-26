@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1484.001 on NOTES.6R3G.FR</title>
+		<link>/tags/t1484.001/</link>
+		<description>Recent content in T1484.001 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1484.001/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4704 — A user right was assigned</title>
+				<link>/windows/4704/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4704/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4704 est enregistré quand un droit utilisateur (privilège ou droit d&amp;rsquo;ouverture de session) est attribué à un compte ou un groupe, en général par l&amp;rsquo;application d&amp;rsquo;une GPO ou par &lt;code&gt;secpol.msc&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Certains droits valent des droits d&amp;rsquo;administration : &lt;code&gt;SeDebugPrivilege&lt;/code&gt; (lire la mémoire de LSASS), &lt;code&gt;SeBackupPrivilege&lt;/code&gt; et &lt;code&gt;SeRestorePrivilege&lt;/code&gt; (lire et écrire n&amp;rsquo;importe quel fichier), &lt;code&gt;SeTcbPrivilege&lt;/code&gt;, &lt;code&gt;SeLoadDriverPrivilege&lt;/code&gt;, &lt;code&gt;SeImpersonatePrivilege&lt;/code&gt;. Sur un contrôleur de domaine, &lt;code&gt;SeEnableDelegationPrivilege&lt;/code&gt; permet de configurer la délégation sur n&amp;rsquo;importe quel compte.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>5136 — A directory service object was modified</title>
+				<link>/windows/5136/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/5136/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;5136 est enregistré sur le contrôleur de domaine pour chaque attribut modifié sur un objet de l&amp;rsquo;annuaire dont la SACL audite l&amp;rsquo;écriture. Une modification produit deux événements (&lt;code&gt;OperationType = %%14675&lt;/code&gt; valeur supprimée, puis &lt;code&gt;%%14674&lt;/code&gt; valeur ajoutée), reliés par &lt;code&gt;OpCorrelationID&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;C&amp;rsquo;est l&amp;rsquo;événement le plus riche pour les attaques sur l&amp;rsquo;annuaire : il montre l&amp;rsquo;attribut exact et sa nouvelle valeur. Les attaques qui ne laissent rien dans les événements de gestion des comptes y apparaissent : &lt;em&gt;shadow credentials&lt;/em&gt; (&lt;code&gt;msDS-KeyCredentialLink&lt;/code&gt;), RBCD (&lt;code&gt;msDS-AllowedToActOnBehalfOfOtherIdentity&lt;/code&gt;), SPN ajouté pour un kerberoasting ciblé, modification de GPO ou d&amp;rsquo;ACL.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

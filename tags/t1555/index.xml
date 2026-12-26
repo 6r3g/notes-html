@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1555 on NOTES.6R3G.FR</title>
+		<link>/tags/t1555/</link>
+		<description>Recent content in T1555 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1555/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4662 — An operation was performed on an object</title>
+				<link>/windows/4662/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4662/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4662 est enregistré sur le contrôleur de domaine quand une opération auditée est effectuée sur un objet de l&amp;rsquo;annuaire : lecture ou écriture d&amp;rsquo;une propriété, utilisation d&amp;rsquo;un droit étendu, modification de la sécurité. Le champ &lt;code&gt;Properties&lt;/code&gt; liste les GUID des propriétés ou des droits concernés.&lt;/p&gt;&#xA;&lt;p&gt;C&amp;rsquo;est l&amp;rsquo;événement de détection de &lt;strong&gt;DCSync&lt;/strong&gt; : un compte qui utilise les droits étendus de réplication (&lt;code&gt;DS-Replication-Get-Changes&lt;/code&gt; et &lt;code&gt;-Get-Changes-All&lt;/code&gt;) sans être un contrôleur de domaine.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4692 — Backup of data protection master key was attempted</title>
+				<link>/windows/4692/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4692/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;em&gt;Événement hors du guide Yamato, retenu parce que SigmaHQ le couvre.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;4692 est enregistré sur la machine de l&amp;rsquo;utilisateur quand DPAPI tente de sauvegarder une clé maîtresse : pour un compte de domaine, la clé est chiffrée avec la clé publique de sauvegarde du domaine et envoyée au contrôleur de domaine (&lt;code&gt;RecoveryServer&lt;/code&gt;). Cela arrive à la création d&amp;rsquo;une nouvelle clé maîtresse, environ tous les 90 jours par utilisateur.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

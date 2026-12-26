@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shell | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Cheats navi : shell.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">shell</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/shell/">#shell</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#shell-usage"><span class="t">1.  Shell Usage</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#useful-command-lines"><span class="t">1.1.  Useful command lines</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#shell-system"><span class="t">2.  Shell System</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#shell-permissions"><span class="t">3.  Shell Permissions</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#shell-directories"><span class="t">4.  Shell Directories</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#shell-symlinks"><span class="t">5.  shell Symlinks</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#shell-files"><span class="t">6.  Shell Files</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#shell-server"><span class="t">7.  Shell Server</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#shell-apps"><span class="t">8.  Shell Apps</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#shell-variables"><span class="t">9.  Shell Variables</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#shell-output--redirects"><span class="t">10.  Shell Output &amp; Redirects</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#variables"><span class="t">11.  Variables</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <aside class="note note-info" role="note">
+<p class="note-label"><strong>Info:</strong></p>
+<p>Note générée depuis <a href="https://github.com/6r3g/cheats/blob/main/shell.cheat" target="_blank" rel="noopener"><code>shell.cheat</code></a>, le cheat navi qui fait référence : modifiez le cheat, pas cette note.</p>
+</aside><h2 id="shell-usage">Shell Usage<a class="pil" href="#shell-usage" aria-label="Link to this section">§</a></h2><h3 id="useful-command-lines">Useful command lines<a class="pil" href="#useful-command-lines" aria-label="Link to this section">§</a></h3><p>Re-call last input with sudo</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">sudo</span> <span class="nf">!!</span>
+</span></span></code></pre></div><p>Help</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">help</span> cd / help dir <span class="o">(</span><span class="nf">...</span><span class="o">)</span>
+</span></span></code></pre></div><p>Finding Help</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">apropos</span> directory / apropos search <span class="o">(</span><span class="nf">...</span><span class="o">)</span>
+</span></span></code></pre></div><p>Define custom startup screen</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">sudo</span> <span class="nf">nano</span> /etc/motd
+</span></span></code></pre></div><p>Run a script as background process</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nv">&lt;process&gt;</span> <span class="o">&amp;</span>
+</span></span></code></pre></div><p>List all running processes</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">ps</span> <span class="l">-A</span>
+</span></span></code></pre></div><p>Kill a running process</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">killall</span> <span class="nv">&lt;Process-name&gt;</span>
+</span></span></code></pre></div><h2 id="shell-system">Shell System<a class="pil" href="#shell-system" aria-label="Link to this section">§</a></h2><p>Get the current path</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">pwd</span>
+</span></span></code></pre></div><p>Get the current hostname</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">hostname</span>
+</span></span></code></pre></div><p>Get the current users</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">users</span>
+</span></span></code></pre></div><p>Show calendar</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">cal</span>
+</span></span></code></pre></div><p>Show today&rsquo;s date</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">date</span>
+</span></span></code></pre></div><p>Exit terminal</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">exit</span>
+</span></span></code></pre></div><p>Show disc space</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">df</span> <span class="l">-h</span>
+</span></span></code></pre></div><p>Show disc space (inodes)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">df</span> <span class="l">-i</span>
+</span></span></code></pre></div><p>Show disc space for current directory</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">du</span> <span class="l">-hs</span>
+</span></span></code></pre></div><p>Current processes (also CPS usage)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">top</span> or htop
+</span></span></code></pre></div><p>Show running php processes</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">ps</span> aux <span class="o">|</span> <span class="nf">grep</span> php
+</span></span></code></pre></div><p>Monitor error log (stream as file grows)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">tail</span> error.log <span class="l">-f</span> <span class="l">-n</span> 0
+</span></span></code></pre></div><h2 id="shell-permissions">Shell Permissions<a class="pil" href="#shell-permissions" aria-label="Link to this section">§</a></h2><p>Use -R option to change permissions recursively.</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">ps</span> <span class="l">-ef</span> <span class="o">|</span> <span class="nf">grep</span> apache <span class="o">|</span> <span class="nf">grep</span> <span class="l">-v</span> grep
+</span></span></code></pre></div><p>Change group</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">chgrp</span> <span class="nv">&lt;group-name-from&gt;</span> <span class="nv">&lt;group-name-to&gt;</span>
+</span></span></code></pre></div><h2 id="shell-directories">Shell Directories<a class="pil" href="#shell-directories" aria-label="Link to this section">§</a></h2><p>List directory contents</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">ls</span>
+</span></span></code></pre></div><p>List all directory contents</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">ll</span>
+</span></span></code></pre></div><p>List all directory contents sorted by time edited</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">ls</span> <span class="l">-alt</span>
+</span></span></code></pre></div><p>List directory (wildcard matching)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">ls</span> *.<span class="nv">&lt;txt&gt;</span>
+</span></span></code></pre></div><p>List all files of type</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">find</span> . <span class="l">-name</span> <span class="s1">&#39;*.&lt;txt&gt;&#39;</span> <span class="l">-print</span>
+</span></span></code></pre></div><p>Go back to previous directory</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">cd</span> -
+</span></span></code></pre></div><p>Make (empty) directory</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">mkdir</span> <span class="nv">&lt;dirname&gt;</span>
+</span></span></code></pre></div><p>Remove (empty) directory</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">rmdir</span> <span class="nv">&lt;dirname&gt;</span>
+</span></span></code></pre></div><p>Remove directory with all contents without prompt</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">rm</span> <span class="l">-rf</span> <span class="nv">&lt;dirname&gt;</span>
+</span></span></code></pre></div><p>Remove directory contents and keep directory</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">rm</span> <span class="l">-rf</span> *
+</span></span></code></pre></div><p>Change directory</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">cd</span> <span class="nv">&lt;dirname&gt;</span>
+</span></span></code></pre></div><h2 id="shell-symlinks">shell Symlinks<a class="pil" href="#shell-symlinks" aria-label="Link to this section">§</a></h2><p>Create symlink</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">ln</span> <span class="l">-s</span> <span class="nv">&lt;source-dirname&gt;</span> <span class="nv">&lt;destination-dirname&gt;</span>
+</span></span></code></pre></div><p>Update symlink</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">ln</span> <span class="l">-sfn</span> <span class="nv">&lt;source-dirname&gt;</span> <span class="nv">&lt;destination-dirname&gt;</span>
+</span></span></code></pre></div><p>Remove symlink</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">unlink</span> <span class="nv">&lt;sample-dirname&gt;</span>
+</span></span></code></pre></div><h2 id="shell-files">Shell Files<a class="pil" href="#shell-files" aria-label="Link to this section">§</a></h2><p>Make (empty) file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">touch</span> <span class="nv">&lt;filename-txt&gt;</span>
+</span></span></code></pre></div><p>Duplicate file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">cp</span> <span class="nv">&lt;filename&gt;</span> <span class="nv">&lt;file-copyname&gt;</span>
+</span></span></code></pre></div><p>Copy/Page folder with content</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">cp</span> <span class="l">-a</span> <span class="nv">&lt;old-folder&gt;</span>/ <span class="nv">&lt;new-folder&gt;</span>
+</span></span></code></pre></div><p>Move/Rename file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">mv</span> <span class="nv">&lt;current-filename-path&gt;</span> <span class="nv">&lt;new-filename-path&gt;</span>
+</span></span></code></pre></div><p>Move/Rename file and prompt before overwriting an existing file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">mv</span> <span class="l">-i</span> <span class="nv">&lt;current-filename&gt;</span> <span class="nv">&lt;new-filename&gt;</span>
+</span></span></code></pre></div><p>Remove file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">rm</span> <span class="nv">&lt;filename-txt&gt;</span>
+</span></span></code></pre></div><p>Write to file (will overwrite existing content)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">cat</span> <span class="o">&gt;</span> <span class="nv">&lt;filename-txt&gt;</span>
+</span></span></code></pre></div><p>Search for a filename-(not content!) in the current directory</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">find</span> <span class="nv">&lt;filename-txt&gt;</span>
+</span></span></code></pre></div><p>Search for a string inside all files in the current directory and subdrectories</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">grep</span> <span class="l">-r</span> <span class="nv">&lt;string&gt;</span> *
+</span></span></code></pre></div><p>Search and replace within file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">sed</span> <span class="l">-i</span> s/<span class="nv">&lt;original-text&gt;</span>/<span class="nv">&lt;new-text&gt;</span>/g <span class="nv">&lt;filename-txt&gt;</span>
+</span></span></code></pre></div><p>MD5 hash for files</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">md5</span> <span class="nv">&lt;filename-txt&gt;</span>
+</span></span></code></pre></div><p>MD5 hash for folders</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">tar</span> c <span class="nv">&lt;folder&gt;</span> <span class="o">|</span> <span class="nf">md5sum</span>
+</span></span></code></pre></div><p>Encrypt file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> enc <span class="l">-aes-256-cbc</span> <span class="l">-e</span> <span class="l">-in</span> <span class="nv">&lt;sample-filename-txt&gt;</span> <span class="l">-out</span> <span class="nv">&lt;sample-encrypted-txt&gt;</span>
+</span></span></code></pre></div><p>Decrypt file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">openssl</span> enc <span class="l">-aes-256-cbc</span> <span class="l">-d</span> <span class="l">-in</span> <span class="nv">&lt;sample-encrypted&gt;</span> <span class="l">-out</span> <span class="nv">&lt;sample-filename&gt;</span>
+</span></span></code></pre></div><h2 id="shell-server">Shell Server<a class="pil" href="#shell-server" aria-label="Link to this section">§</a></h2><p>Access via ssh</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">ssh</span> <span class="nv">&lt;username_remote&gt;</span>
+</span></span></code></pre></div><p>Copy file from server to local</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">scp</span> <span class="nv">&lt;username_remote&gt;</span>:<span class="nv">&lt;file-to-send-path&gt;</span> <span class="nv">&lt;path-to-recieve&gt;</span>
+</span></span></code></pre></div><p>Copy file from local to server</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">scp</span> <span class="nv">&lt;file-to-send&gt;</span> <span class="nv">&lt;username_remote&gt;</span>:<span class="nv">&lt;where-to-put&gt;</span>
+</span></span></code></pre></div><p>Escape files with spaces in name like this</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nv">&lt;path-to-file&gt;</span>\\\ <span class="nv">&lt;name-png&gt;</span>
+</span></span></code></pre></div><h2 id="shell-apps">Shell Apps<a class="pil" href="#shell-apps" aria-label="Link to this section">§</a></h2><p>Start appliction</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">xdg-open</span> <span class="nv">&lt;programme&gt;</span>
+</span></span></code></pre></div><p>Open finder with current folder</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">open</span> .
+</span></span></code></pre></div><h2 id="shell-variables">Shell Variables<a class="pil" href="#shell-variables" aria-label="Link to this section">§</a></h2><p>Register variable</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">export</span> <span class="nv">&lt;TESTING&gt;</span>=<span class="nv">&lt;Variable-text&gt;</span>
+</span></span></code></pre></div><p>Echo variable</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">echo</span> $<span class="nv">&lt;Variable&gt;</span>
+</span></span></code></pre></div><p>Unset variable</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">unset</span> <span class="nv">&lt;Variable&gt;</span>
+</span></span></code></pre></div><h2 id="shell-output--redirects">Shell Output &amp; Redirects<a class="pil" href="#shell-output--redirects" aria-label="Link to this section">§</a></h2><p>Write to file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">echo</span> <span class="nv">&lt;Hello&gt;</span> <span class="o">&gt;</span> <span class="nv">&lt;hello-txt&gt;</span>
+</span></span></code></pre></div><p>Append content from a file to another file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">cat</span> <span class="nv">&lt;file1-txt&gt;</span> <span class="o">&gt;&gt;</span> <span class="nv">&lt;file2-txt&gt;</span>
+</span></span></code></pre></div><p>Add the amount of lines, words, and characters to <code>&lt;file2-txt&gt;</code></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">cat</span> <span class="nv">&lt;file1-txt&gt;</span> <span class="o">|</span> <span class="nv">&lt;word-count&gt;</span> <span class="o">|</span> <span class="nf">cat</span> <span class="o">&gt;</span> <span class="nv">&lt;file2-txt&gt;</span>
+</span></span></code></pre></div><p>Sort the content of a file (like cat)</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">sort</span> <span class="nv">&lt;hello-txt&gt;</span>
+</span></span></code></pre></div><p>Save to sorted content to a new file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">cat</span> <span class="nv">&lt;file1-txt&gt;</span> <span class="o">|</span> <span class="nf">sort</span> <span class="o">&gt;</span> <span class="nv">&lt;sorted-file1-txt&gt;</span>
+</span></span></code></pre></div><p>Sort and remove duplicates and save to a new file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">sort</span> <span class="nv">&lt;file1-txt&gt;</span> <span class="o">|</span> <span class="nf">uniq</span> <span class="o">&gt;</span> <span class="nv">&lt;uniq-file1-txt&gt;</span>
+</span></span></code></pre></div><h2 id="variables">Variables<a class="pil" href="#variables" aria-label="Link to this section">§</a></h2><p>Les <code>&lt;variables&gt;</code> sont à remplacer par une valeur ; navi propose les valeurs données par les commandes de la section « Variables ».</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Variable</th><th>Valeurs proposées par</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&lt;username_remote&gt;</code></td><td><code>cat ~/.ssh/config | grep -i &quot;host &quot;|sed 's/^[ \t]*//g' | awk '{print $2}'</code></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

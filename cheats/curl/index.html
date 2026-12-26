@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>curl | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Cheats navi : curl, http.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">curl</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/curl/">#curl</a></li>
+  <li><a href="/tags/http/">#http</a></li>
+</ul>
+<div class="content">
+  <aside class="note note-info" role="note">
+<p class="note-label"><strong>Info:</strong></p>
+<p>Note générée depuis <a href="https://github.com/6r3g/cheats/blob/main/curl.cheat" target="_blank" rel="noopener"><code>curl.cheat</code></a>, le cheat navi qui fait référence : modifiez le cheat, pas cette note.</p>
+</aside><h2 id="useful-command-lines">Useful command lines<a class="pil" href="#useful-command-lines" aria-label="Link to this section">§</a></h2><p>Send a get http request</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">curl</span> <span class="nv">&lt;url&gt;</span>
+</span></span></code></pre></div><p>Send a http request</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">curl</span> <span class="l">-X</span> <span class="nv">&lt;method&gt;</span> <span class="nv">&lt;url&gt;</span>
+</span></span></code></pre></div><p>Send a http request and write the output to a file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">curl</span> <span class="l">-X</span> <span class="nv">&lt;method&gt;</span> <span class="nv">&lt;url&gt;</span> <span class="l">-o</span> <span class="nv">&lt;filename&gt;</span>
+</span></span></code></pre></div><p>Send a get http request and follow redirects</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">curl</span> <span class="l">-L</span> <span class="nv">&lt;url&gt;</span>
+</span></span></code></pre></div><p>Send a get http request exit with a non-zero status code on failure</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">curl</span> <span class="l">--fail</span> <span class="nv">&lt;url&gt;</span>
+</span></span></code></pre></div><p>Send an authenticated http request</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">curl</span> <span class="l">-u</span> <span class="nv">&lt;username&gt;</span>:<span class="nv">&lt;password&gt;</span> <span class="l">-X</span> <span class="nv">&lt;method&gt;</span> <span class="nv">&lt;url&gt;</span>
+</span></span></code></pre></div><p>Send a http request with a json body</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">curl</span> <span class="l">-X</span> <span class="nv">&lt;method&gt;</span> <span class="nv">&lt;url&gt;</span>  <span class="l">-H</span> <span class="s1">&#39;Content-Type: application/json&#39;</span> <span class="l">-d</span> <span class="s1">&#39;&lt;json&gt;&#39;</span>
+</span></span></code></pre></div><p>Send a http request with a form body</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">curl</span> <span class="nv">&lt;url&gt;</span> <span class="l">-d</span> <span class="nv">&lt;bodykey&gt;</span>=<span class="nv">&lt;bodyvalue&gt;</span>
+</span></span></code></pre></div><p>Send a http request and see the request as well as the response</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">curl</span> <span class="l">-v</span> <span class="nv">&lt;url&gt;</span>
+</span></span></code></pre></div><p>Send a http request with a body from a file</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">curl</span> <span class="l">-X</span> <span class="nv">&lt;method&gt;</span> <span class="nv">&lt;url&gt;</span> <span class="l">--data-binary</span> <span class="s2">&#34;@&lt;file&gt;&#34;</span>
+</span></span></code></pre></div><p>Send a http request with a custom header</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl"><span class="nf">curl</span> <span class="l">-X</span> <span class="nv">&lt;method&gt;</span> <span class="nv">&lt;url&gt;</span> <span class="l">-H</span> <span class="s2">&#34;&lt;headername&gt;: &lt;headervalue&gt;&#34;</span>
+</span></span></code></pre></div><h2 id="variables">Variables<a class="pil" href="#variables" aria-label="Link to this section">§</a></h2><p>Les <code>&lt;variables&gt;</code> sont à remplacer par une valeur ; navi propose les valeurs données par les commandes de la section « Variables ».</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Variable</th><th>Valeurs proposées par</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&lt;file&gt;</code></td><td><code>ls</code></td></tr>
+<tr><td><code>&lt;method&gt;</code></td><td><code>echo -e 'GET\nPOST\nPUT\nDELETE\nPATCH'</code></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

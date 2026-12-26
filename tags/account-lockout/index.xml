@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Account-Lockout on NOTES.6R3G.FR</title>
+		<link>/tags/account-lockout/</link>
+		<description>Recent content in Account-Lockout on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/account-lockout/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4625 — An account failed to log on</title>
+				<link>/windows/4625/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4625/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4625 est enregistré à chaque ouverture de session refusée, &lt;strong&gt;sur la machine qui a traité la demande&lt;/strong&gt; : le serveur visé pour une connexion réseau, le poste lui-même pour une connexion au clavier. Pour un compte de domaine authentifié en NTLM, le contrôleur de domaine enregistre en plus 4776, et en Kerberos 4771.&lt;/p&gt;&#xA;&lt;p&gt;Le couple &lt;code&gt;Status&lt;/code&gt; / &lt;code&gt;SubStatus&lt;/code&gt; donne la raison précise de l&amp;rsquo;échec, ce qui permet de distinguer une faute de frappe d&amp;rsquo;une attaque par force brute ou par pulvérisation de mots de passe.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4740 — A user account was locked out</title>
+				<link>/windows/4740/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4740/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;em&gt;Aucune règle SigmaHQ n&amp;rsquo;utilise cet événement ; la règle Sigma de cette note est propre à ce site.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;4740 est enregistré quand un compte atteint le seuil de verrouillage. Pour un compte de domaine, il est écrit sur le contrôleur de domaine qui a traité l&amp;rsquo;échec et sur l&amp;rsquo;émulateur PDC, qui centralise les verrouillages : c&amp;rsquo;est là qu&amp;rsquo;il faut le chercher en priorité.&lt;/p&gt;&#xA;&lt;p&gt;Son champ le plus utile est mal nommé : &lt;code&gt;TargetDomainName&lt;/code&gt; contient le &lt;strong&gt;nom de la machine d&amp;rsquo;où viennent les échecs&lt;/strong&gt; (« Caller Computer Name » dans le message). C&amp;rsquo;est le point de départ de toute recherche de cause de verrouillage, légitime (mot de passe resté en cache) ou non.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4767 — A user account was unlocked</title>
+				<link>/windows/4767/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4767/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;em&gt;Aucune règle SigmaHQ n&amp;rsquo;utilise cet événement ; la règle Sigma de cette note est propre à ce site.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;4767 est enregistré quand un compte verrouillé est déverrouillé manuellement (console, &lt;code&gt;Unlock-ADAccount&lt;/code&gt;, portail en libre-service). Le déverrouillage automatique à l&amp;rsquo;expiration de la durée de verrouillage ne produit pas cet événement.&lt;/p&gt;&#xA;&lt;p&gt;L&amp;rsquo;événement dit &lt;strong&gt;qui&lt;/strong&gt; a déverrouillé le compte. Un attaquant qui pulvérise des mots de passe avec un compte disposant de ce droit peut déverrouiller les comptes au fur et à mesure pour continuer sans éveiller l&amp;rsquo;attention.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

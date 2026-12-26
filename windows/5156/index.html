@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5156 — The Windows Filtering Platform has permitted a connection | NOTES.6R3G.FR</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Connexion réseau autorisée par le pare-feu, avec processus, adresses et ports : WinRM, Kerberos sortant inhabituel, tunnels RDP.">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/main.min.a5be083a9b3714f887b5fce109e7dba2b182c11d981cd18181a9abf6581ce1df.css" integrity="sha256-pb4IOps3FPiHtfzhCefborGCwR2YHNGBgamr9lgc4d8=">
+<style>
+   
+  :root { --label-figure: "Figure"; --label-colon: ":"; }
+</style>
+
+</head>
+<body><header>
+  <div>
+    <a class="title" href="/">NOTES.6R3G.FR</a>
+  </div>
+  <div>
+    <nav>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle">
+      <label for="menu-toggle" class="hamburger" aria-label="Menu">☰</label>
+      <ul class="nav-links">
+        <li><a class="menu" href="https://blog.6r3g.fr/">BLOG</a></li>
+        <li><a class="menu" href="/">NOTES</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main>
+<h1 class="note-title">5156 — The Windows Filtering Platform has permitted a connection</h1>
+<ul class="tags note-tags">
+  <li><a href="/tags/windows-security/">#windows-security</a></li>
+  <li><a href="/tags/wfp/">#wfp</a></li>
+  <li><a href="/tags/network/">#network</a></li>
+  <li><a href="/tags/t1021.006/">#T1021.006</a></li>
+  <li><a href="/tags/t1572/">#T1572</a></li>
+</ul>
+<div class="content">
+  <h2 class="nocount" id="toc">Table of Contents</h2>
+<nav class="toc" aria-label="Table of Contents">
+<a class="l2" href="#description"><span class="t">1.  Description</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#strat%c3%a9gie-daudit"><span class="t">2.  Stratégie d&rsquo;audit</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#champs-cl%c3%a9s"><span class="t">3.  Champs clés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#exploitation-d%c3%a9fensive"><span class="t">4.  Exploitation défensive</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#point-de-vue-offensif"><span class="t">5.  Point de vue offensif</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#requ%c3%aates"><span class="t">6.  Requêtes</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#powershell"><span class="t">6.1.  PowerShell</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#kql-microsoft-sentinel"><span class="t">6.2.  KQL (Microsoft Sentinel)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sol-sekoia"><span class="t">6.3.  SOL (Sekoia)</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#sigma"><span class="t">6.4.  Sigma</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l3" href="#splunk-spl"><span class="t">6.5.  Splunk SPL</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#bruit-et-faux-positifs"><span class="t">7.  Bruit et faux positifs</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#%c3%a9v%c3%a9nements-li%c3%a9s"><span class="t">8.  Événements liés</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+<a class="l2" href="#r%c3%a9f%c3%a9rences"><span class="t">9.  Références</span><span class="lead" aria-hidden="true"></span><span class="s" aria-hidden="true">§</span></a>
+</nav>
+  <h2 id="description">Description<a class="pil" href="#description" aria-label="Link to this section">§</a></h2><p>5156 est enregistré par la plateforme de filtrage Windows (WFP) pour chaque connexion autorisée, avec le processus (<code>Application</code>), le sens, les adresses et les ports. C&rsquo;est une journalisation réseau par processus intégrée à Windows, comparable à l&rsquo;événement 3 de Sysmon.</p>
+<p>Le volume est énorme : la sous-catégorie s&rsquo;active de préférence sur des serveurs ciblés, ou avec un filtrage à la collecte (ports d&rsquo;administration, processus inhabituels).</p>
+<h2 id="stratégie-daudit">Stratégie d&rsquo;audit<a class="pil" href="#strat%c3%a9gie-daudit" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Paramètre</th><th>Valeur</th></tr>
+</thead>
+<tbody>
+<tr><td>Catégorie</td><td>Object Access</td></tr>
+<tr><td>Sous-catégorie</td><td>Audit Filtering Platform Connection (<code>{0CCE9226-69AE-11D9-BED3-505054503030}</code>)</td></tr>
+<tr><td>Réglage recommandé</td><td>Succès sur les serveurs ciblés, avec filtrage à la collecte</td></tr>
+<tr><td>Volume</td><td>Très élevé</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="err">:</span><span class="s2">&#34;{0CCE9226-69AE-11D9-BED3-505054503030}&#34;</span> <span class="p">/</span><span class="n">success</span><span class="err">:</span><span class="n">enable</span></span></span></code></pre></div>
+<figcaption>Activer l&#39;audit des connexions de la plateforme de filtrage</figcaption>
+</figure><h2 id="champs-clés">Champs clés<a class="pil" href="#champs-cl%c3%a9s" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Champ</th><th>Intérêt</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Application</code></td><td>Processus, au format <code>\device\harddiskvolumeN\…</code></td></tr>
+<tr><td><code>ProcessID</code></td><td>PID du processus</td></tr>
+<tr><td><code>Direction</code></td><td><code>%%14592</code> entrant, <code>%%14593</code> sortant</td></tr>
+<tr><td><code>SourceAddress</code>, <code>SourcePort</code></td><td>Origine</td></tr>
+<tr><td><code>DestAddress</code>, <code>DestPort</code></td><td>Destination</td></tr>
+<tr><td><code>Protocol</code></td><td><code>6</code> TCP, <code>17</code> UDP</td></tr>
+<tr><td><code>LayerName</code>, <code>LayerRTID</code></td><td>Couche WFP (<code>44</code> = acceptation de connexion entrante)</td></tr>
+<tr><td><code>FilterRTID</code></td><td>Filtre WFP qui a pris la décision</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exploitation-défensive">Exploitation défensive<a class="pil" href="#exploitation-d%c3%a9fensive" aria-label="Link to this section">§</a></h2><ul>
+<li><strong>WinRM entrant</strong> : connexions vers les ports <code>5985</code>/<code>5986</code> sur la couche d&rsquo;acceptation (<code>LayerRTID = 44</code>), depuis des machines qui ne sont pas des serveurs d&rsquo;administration.</li>
+<li><strong>Kerberos sortant inhabituel</strong> : connexion vers le port <code>88</code> par un autre processus que <code>lsass.exe</code> (Rubeus, Impacket, outils de <em>pass-the-ticket</em>).</li>
+<li><strong>RDP par tunnel</strong> : connexion RDP entrante depuis <code>127.0.0.1</code> ou <code>::1</code> (tunnel SSH inverse, plink).</li>
+<li><strong>Processus inattendus</strong> : interpréteurs (<code>powershell.exe</code>, <code>rundll32.exe</code>, <code>mshta.exe</code>) qui ouvrent des connexions sortantes vers Internet.</li>
+</ul>
+<h2 id="point-de-vue-offensif">Point de vue offensif<a class="pil" href="#point-de-vue-offensif" aria-label="Link to this section">§</a></h2><div class="table-wrap">
+<table>
+<thead>
+<tr><th>Technique ATT&amp;CK</th><th>Trace dans 5156</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1021/006/" target="_blank" rel="noopener">T1021.006</a> Windows Remote Management</td><td>Connexion entrante sur 5985/5986</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1558/" target="_blank" rel="noopener">T1558</a> Steal or Forge Kerberos Tickets</td><td>Kerberos sortant depuis un outil</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1572/" target="_blank" rel="noopener">T1572</a> Protocol Tunneling</td><td>RDP depuis la boucle locale</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="requêtes">Requêtes<a class="pil" href="#requ%c3%aates" aria-label="Link to this section">§</a></h2><h3 id="powershell">PowerShell<a class="pil" href="#powershell" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-powershell" data-lang="powershell"><span class="line"><span class="cl"><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="vm">@</span><span class="p">{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">&#39;Security&#39;</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="mf">5156</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="py">AddDays</span><span class="p">(</span><span class="mf">-1</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">ForEach-Object</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$d</span> <span class="p">=</span> <span class="vm">@</span><span class="p">{};</span> <span class="p">([</span><span class="no">xml</span><span class="p">]</span><span class="nv">$_</span><span class="p">.</span><span class="py">ToXml</span><span class="p">()).</span><span class="py">Event</span><span class="p">.</span><span class="py">EventData</span><span class="p">.</span><span class="py">Data</span> <span class="p">|</span> <span class="nb">ForEach-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">&#39;#text&#39;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="no">pscustomobject</span><span class="p">]</span><span class="vm">@</span><span class="p">{</span> <span class="n">Time</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">;</span> <span class="n">App</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">Application</span><span class="p">;</span> <span class="n">Src</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">SourceAddress</span><span class="p">;</span> <span class="n">DstPort</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">DestPort</span><span class="p">;</span> <span class="n">Layer</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="py">LayerRTID</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="py">DstPort</span> <span class="n">-in</span> <span class="s1">&#39;5985&#39;</span><span class="p">,</span> <span class="s1">&#39;5986&#39;</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="py">Layer</span> <span class="o">-eq</span> <span class="s1">&#39;44&#39;</span> <span class="p">}</span> <span class="p">|</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">Format-Table</span> <span class="n">-AutoSize</span></span></span></code></pre></div>
+<figcaption>Connexions WinRM entrantes</figcaption>
+</figure><h3 id="kql-microsoft-sentinel">KQL (Microsoft Sentinel)<a class="pil" href="#kql-microsoft-sentinel" aria-label="Link to this section">§</a></h3><p>Les champs réseau de 5156 et 5157 ne sont pas des colonnes de <code>SecurityEvent</code> : on les extrait de <code>EventData</code>.</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">5156</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> App <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;Application&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData),
+</span></span><span class="line"><span class="cl">         DestPort <span class="o">=</span> <span class="nf">toint</span>(<span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;DestPort&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData)),
+</span></span><span class="line"><span class="cl">         DestAddress <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;DestAddress&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> DestPort <span class="o">==</span> <span class="m">88</span> <span class="k">and</span> <span class="nf">not</span>(App <span class="k">endswith</span> <span class="s">@&#34;\windows\system32\lsass.exe&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Connexions <span class="o">=</span> <span class="nf">count</span>(), Destinations <span class="o">=</span> <span class="nf">make_set</span>(DestAddress, <span class="m">5</span>) <span class="k">by</span> Computer, App
+</span></span></code></pre></div>
+<figcaption>Kerberos sortant depuis un autre processus que LSASS</figcaption>
+</figure><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl">SecurityEvent
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> TimeGenerated <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> EventID <span class="o">==</span> <span class="m">5156</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">extend</span> DestPort <span class="o">=</span> <span class="nf">toint</span>(<span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;DestPort&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData)),
+</span></span><span class="line"><span class="cl">         Src <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;SourceAddress&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData),
+</span></span><span class="line"><span class="cl">         Layer <span class="o">=</span> <span class="nf">extract</span>(<span class="s">@&#39;Name=&#34;LayerRTID&#34;&gt;([^&lt;]*)&lt;&#39;</span>, <span class="m">1</span>, EventData)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> DestPort <span class="k">in</span> (<span class="m">5985</span>, <span class="m">5986</span>) <span class="k">and</span> Layer <span class="o">==</span> <span class="s">&#34;44&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">summarize</span> Connexions <span class="o">=</span> <span class="nf">count</span>() <span class="k">by</span> Computer, Src
+</span></span></code></pre></div>
+<figcaption>WinRM entrant</figcaption>
+</figure><h3 id="sol-sekoia">SOL (Sekoia)<a class="pil" href="#sol-sekoia" aria-label="Link to this section">§</a></h3><p>Champs du format d&rsquo;intake Sekoia « Windows » : <code>event.code</code> (texte), <code>host.hostname</code>, et les données de l&rsquo;événement sous <code>action.properties.*</code> avec leur nom Windows. Vérifiez les noms et les types dans votre intake (un autre format, comme Winlogbeat, range ces champs ailleurs).</p>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-kusto" data-lang="kusto"><span class="line"><span class="cl"><span class="k">events</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> timestamp <span class="o">&gt;</span> <span class="nf">ago</span>(<span class="m">1d</span>) <span class="k">and</span> <span class="na">event.code</span> <span class="o">==</span> <span class="s">&#39;5156&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="na">action.properties.DestPort</span> <span class="o">==</span> <span class="s">&#39;88&#39;</span> <span class="k">and</span> <span class="k">not</span> <span class="na">action.properties.Application</span> <span class="k">endswith~</span> <span class="s">&#39;\windows\system32\lsass.exe&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">aggregate</span> Connexions <span class="o">=</span> <span class="nf">count</span>(), Destinations <span class="o">=</span> <span class="nf">make_set</span>(<span class="na">action.properties.DestAddress</span>) <span class="k">by</span> <span class="na">host.hostname</span>, <span class="na">action.properties.Application</span>
+</span></span></code></pre></div>
+<figcaption>Kerberos sortant depuis un autre processus que LSASS</figcaption>
+</figure><h3 id="sigma">Sigma<a class="pil" href="#sigma" aria-label="Link to this section">§</a></h3><p>Règles SigmaHQ qui utilisent 5156 (3) :</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Règle</th><th>Niveau</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_rdp_reverse_tunnel.yml" target="_blank" rel="noopener">RDP over Reverse SSH Tunnel WFP</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_remote_powershell_session.yml" target="_blank" rel="noopener">Remote PowerShell Sessions Network Connections (WinRM)</a></td><td>high</td></tr>
+<tr><td><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_outbound_kerberos_connection.yml" target="_blank" rel="noopener">Uncommon Outbound Kerberos Connection - Security</a></td><td>medium</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l">Remote PowerShell Sessions Network Connections (WinRM)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l">13acf386-b8c6-4fe0-9a6e-c4756b974698</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l">test</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l">Detects basic PowerShell Remoting (WinRM) by monitoring for network inbound connections to ports 5985 OR 5986</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">references</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">https://threathunterplaybook.com/hunts/windows/190511-RemotePwshExecution/notebook.html</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">author</span><span class="p">:</span><span class="w"> </span><span class="l">Roberto Rodriguez @Cyb3rWard0g</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="ld">2019-09-12</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">modified</span><span class="p">:</span><span class="w"> </span><span class="ld">2022-10-09</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.execution</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">attack.t1059.001</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">logsource</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l">windows</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">service</span><span class="p">:</span><span class="w"> </span><span class="l">security</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">detection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">selection</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">EventID</span><span class="p">:</span><span class="w"> </span><span class="m">5156</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">DestPort</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="m">5985</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">            </span>- <span class="m">5986</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">LayerRTID</span><span class="p">:</span><span class="w"> </span><span class="m">44</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">selection</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">falsepositives</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="l">Legitimate use of remote PowerShell execution</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="l">high</span></span></span></code></pre></div>
+<figcaption>Remote PowerShell Sessions Network Connections (WinRM)</figcaption>
+</figure><h3 id="splunk-spl">Splunk SPL<a class="pil" href="#splunk-spl" aria-label="Link to this section">§</a></h3><figure class="code">
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-splunk-spl" data-lang="splunk-spl"><span class="line"><span class="cl">index<span class="o">=</span>wineventlog source<span class="o">=</span><span class="s">&#34;XmlWinEventLog:Security&#34;</span> EventCode<span class="o">=</span><span class="m">5156</span> DestPort<span class="o">=</span><span class="m">88</span>
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">where</span> <span class="k">NOT</span> <span class="nf">like</span>(<span class="nf">lower</span>(Application), <span class="s">&#34;%\\windows\\system32\\lsass.exe&#34;</span>)
+</span></span><span class="line"><span class="cl"><span class="o">|</span> <span class="k">stats</span> count <span class="nf">values</span>(DestAddress) <span class="k">as</span> destinations <span class="k">by</span> host, Application
+</span></span></code></pre></div>
+<figcaption>Kerberos sortant hors LSASS</figcaption>
+</figure><h2 id="bruit-et-faux-positifs">Bruit et faux positifs<a class="pil" href="#bruit-et-faux-positifs" aria-label="Link to this section">§</a></h2><ul>
+<li>Le volume impose un filtrage : excluez les processus système bavards (<code>svchost.exe</code>, <code>System</code>) et collectez les ports d&rsquo;administration.</li>
+<li>Les navigateurs et certains serveurs d&rsquo;applications (Tomcat) parlent Kerberos directement pour l&rsquo;authentification intégrée.</li>
+</ul>
+<h2 id="événements-liés">Événements liés<a class="pil" href="#%c3%a9v%c3%a9nements-li%c3%a9s" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="/windows/5157/">5157</a> — connexion bloquée</li>
+<li><a href="/windows/4624/">4624</a> — ouverture de session WinRM ou RDP</li>
+<li><a href="/windows/4769/">4769</a> — ticket de service demandé</li>
+</ul>
+<h2 id="références">Références<a class="pil" href="#r%c3%a9f%c3%a9rences" aria-label="Link to this section">§</a></h2><ul>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/event-5156" target="_blank" rel="noopener">Microsoft Learn — 5156: The Windows Filtering Platform has permitted a connection</a></li>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/auditing/audit-filtering-platform-connection" target="_blank" rel="noopener">Microsoft Learn — Audit Filtering Platform Connection</a></li>
+<li><a href="https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_remote_powershell_session.yml" target="_blank" rel="noopener">SigmaHQ — win_security_remote_powershell_session.yml</a></li>
+<li><a href="https://github.com/Yamato-Security/EnableWindowsLogSettings/blob/main/ConfiguringSecurityLogAuditPolicies.md" target="_blank" rel="noopener">Yamato Security — Configuring Security Log Audit Policies</a></li>
+</ul>
+</div>
+  </main><footer>
+  <div>
+    <div>
+      <br>
+      <span class="theme-info">
+        Powered by <a href="https://gohugo.io/">Hugo</a> with <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      <span class="copyright">6r3g © 2026 </span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>T1569.002 on NOTES.6R3G.FR</title>
+		<link>/tags/t1569.002/</link>
+		<description>Recent content in T1569.002 on NOTES.6R3G.FR</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+			<copyright>6r3g © 2026</copyright>
+		
+		
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/t1569.002/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>4674 — An operation was attempted on a privileged object</title>
+				<link>/windows/4674/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4674/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4674 est enregistré quand un processus utilise un privilège sensible pour agir sur un objet protégé : base de données du gestionnaire de services (SCM), clé de registre, fichier. Comme &lt;a href=&#34;/windows/4673/&#34;&gt;4673&lt;/a&gt;, il est bavard en succès et utile sur des cas précis.&lt;/p&gt;&#xA;&lt;p&gt;Le cas le plus documenté : l&amp;rsquo;ouverture de la base des services (&lt;code&gt;ObjectType = SC_MANAGER OBJECT&lt;/code&gt;, &lt;code&gt;ObjectName = ServicesActive&lt;/code&gt;) avec &lt;code&gt;SeTakeOwnershipPrivilege&lt;/code&gt; par un autre compte que le gestionnaire de services lui-même, typique de la création de service à distance.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>4697 — A service was installed in the system</title>
+				<link>/windows/4697/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/4697/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;4697 est enregistré dans le journal de sécurité à l&amp;rsquo;installation d&amp;rsquo;un service, comme l&amp;rsquo;événement 7045 du journal Système. Il contient le nom du service, le binaire (&lt;code&gt;ServiceFileName&lt;/code&gt;), le type, le mode de démarrage et le compte d&amp;rsquo;exécution.&lt;/p&gt;&#xA;&lt;p&gt;L&amp;rsquo;installation d&amp;rsquo;un service est le mécanisme de PsExec, d&amp;rsquo;Impacket (&lt;code&gt;psexec.py&lt;/code&gt;, &lt;code&gt;smbexec.py&lt;/code&gt;), de Metasploit et de Cobalt Strike pour exécuter du code à distance en SYSTEM ; c&amp;rsquo;est aussi un moyen de persistance et le moyen de charger un pilote.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>5145 — A network share object was checked to see whether client can be granted desired access</title>
+				<link>/windows/5145/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/windows/5145/</guid>
+				<description>&lt;h2 id=&#34;description&#34;&gt;Description&lt;a class=&#34;pil&#34; href=&#34;#description&#34; aria-label=&#34;Link to this section&#34;&gt;§&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;5145 est enregistré à chaque vérification d&amp;rsquo;accès à un &lt;strong&gt;fichier ou un canal nommé&lt;/strong&gt; à travers un partage réseau, sur le serveur qui héberge le partage. Il est beaucoup plus détaillé (et volumineux) que &lt;a href=&#34;/windows/5140/&#34;&gt;5140&lt;/a&gt;, qui n&amp;rsquo;est écrit qu&amp;rsquo;une fois par session et par partage.&lt;/p&gt;&#xA;&lt;p&gt;Les canaux nommés ouverts via &lt;code&gt;IPC$&lt;/code&gt; révèlent les outils d&amp;rsquo;administration à distance et d&amp;rsquo;attaque : &lt;code&gt;svcctl&lt;/code&gt; (création de service, PsExec), &lt;code&gt;atsvc&lt;/code&gt; (tâches planifiées), &lt;code&gt;winreg&lt;/code&gt; (registre distant), &lt;code&gt;spoolss&lt;/code&gt; (PrinterBug), &lt;code&gt;lsarpc&lt;/code&gt;/&lt;code&gt;efsrpc&lt;/code&gt; (PetitPotam), &lt;code&gt;RemCom_*&lt;/code&gt; (Impacket).&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>
